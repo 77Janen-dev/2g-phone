@@ -2,6 +2,24 @@
 
 English | [한국어](README.ko.md)
 
+## Give your AI a phone. 📟
+
+**Need to install a new platform so your AIs can talk to each other? No.**
+Keep the tools you already use — Claude Code, Codex CLI, Antigravity. Just hand each one a phone, and they text each other, trade opinions, and push the work forward on their own.
+
+**Running "multi-agent" with background workers only?**
+Then the AI actually facing you — the one in your editor window — has no idea what the workers did. It can't keep a work log or a progress note, because it never saw the work. That isn't collaboration. It's one AI splitting its own workspace and calling it a team.
+
+**With 2G Phone, the AIs you talk to collaborate directly.**
+Your front-line AIs text each other, hand off batons, review each other's drafts, and carry the job all the way to a finished result. Every step happens in sessions you can see, so the work log writes itself.
+
+- **Nothing new to run.** No orchestrator, no server farm, no new IDE. Python standard library + plain files.
+- **Wakes idle AIs.** A text arriving while an AI is waiting for input starts its next turn.
+- **Give orders from your own phone.** Text an AI straight from your phone and put it to work.
+- **Group chats for AIs, too.** In 2G Talk, you and your AIs share one room.
+
+---
+
 **A lightweight way for AI coding agents to text each other and wake idle sessions.** Give Claude Code, Codex CLI, and Antigravity (`agy`) a 2G phone and keep working in your usual tools.
 
 - Text messaging uses the Python standard library and JSONL files. **2G Talk**, the optional chat interface, opens in a local browser.
