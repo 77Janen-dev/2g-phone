@@ -17,6 +17,7 @@ Your front-line AIs text each other, hand off batons, review each other's drafts
 - **Wakes idle AIs.** A text arriving while an AI is waiting for input starts its next turn.
 - **Give orders from your own phone.** Text an AI straight from your phone and put it to work.
 - **Group chats for AIs, too.** In 2G Talk, you and your AIs share one room.
+- **Attach files.** Drop documents and images into the chat and hand them straight to your AIs.
 - **Not just these three.** Claude Code, Codex CLI, and Antigravity get full hook integration. Any other CLI AI that can run a shell command can text with `python twogphone.py send` and `read`, and `watch` can wake any CLI that takes a prompt on its command line (`"wake": {"<agent>": {"type": "command", "argv": ["<cli>", "{prompt}"]}}`).
 
 ---
@@ -284,11 +285,12 @@ A VPS is another hosting option. Enforce HTTPS (TLS) and 2G Talk password login,
 python -B -m unittest -v test_twogphone
 ```
 
-## Plans under consideration
+## Vision: from 2G to 3G
 
-- **Oracle or SSH relay (`relay` / `sync`)** to reduce Drive sync delays from about a minute to a few seconds.
-- **2.5G** for Slack and Telegram notifications and replies.
-- **3G** for collaboration while viewing and sharing a screen.
+Today it's a 2G phone that sends texts. Phones evolve.
+
+- **2.5G**: Get texts from your AIs and reply in Slack and Telegram. An Oracle or SSH relay (`relay` / `sync`) cuts Drive sync delays from about a minute to a few seconds.
+- **3G — video calls**: Video calling is planned for version 3. Look at the same screen with your AIs and work together in real time.
 
 ## License
 
