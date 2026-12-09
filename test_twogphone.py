@@ -1,4 +1,6 @@
 """Self-checks for 2g-phone. Run: python -m unittest -v test_twogphone"""
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -28,6 +30,26 @@ class MobileDeployTest(unittest.TestCase):
                 self.assertEqual(g.deploy_mobile(cfg, dry_run=True), 0)
             clasp.assert_not_called()
             self.assertFalse(config.parent.exists())
+
+    def test_disabled_api_opens_settings_and_explains_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mailbox = root / "Google Drive" / "Mail"
+            mailbox.mkdir(parents=True)
+            cfg = g.load_config(root / "state" / "config.json")
+            cfg["mailbox"] = str(mailbox)
+            denied = g.subprocess.CompletedProcess(["clasp", "create-script"], 1, "", g.MOBILE_APPS_SCRIPT_SETTINGS)
+            errors = io.StringIO()
+            with patch.object(g, "_clasp_command", return_value=["clasp"]), \
+                 patch.object(g.subprocess, "check_output", return_value=g.MOBILE_CLASP_VERSION), \
+                 patch.object(g.subprocess, "run", return_value=denied), \
+                 patch.object(g.webbrowser, "open", return_value=False) as browser, \
+                 contextlib.redirect_stderr(errors):
+                self.assertEqual(g.deploy_mobile(cfg, dry_run=False), 1)
+            browser.assert_called_once_with(g.MOBILE_APPS_SCRIPT_SETTINGS)
+            self.assertIn("rerun mobile deploy", errors.getvalue())
+            self.assertIn(g.MOBILE_APPS_SCRIPT_SETTINGS, errors.getvalue())
+            self.assertFalse(Path(cfg["_config_path"]).exists())
 
     def test_create_and_retry_update_keep_the_same_deployment(self):
         with tempfile.TemporaryDirectory() as tmp:

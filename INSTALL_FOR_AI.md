@@ -229,9 +229,10 @@ python twogphone.py chat --open
 핸드폰 연결을 요청받으면 데스크톱 설치를 마친 후 아래 순서로 진행한다.
 
 1. 먼저 `python twogphone.py mobile deploy --dry-run`을 실행해 대상 보관함과 배포 경로를 확인한다. 기존 구글 드라이브 동기화 폴더가 필요하다. 보관함의 Drive 폴더 링크도 확인한다.
-2. Node.js 22 이상과 공식 `@google/clasp@3.4.1`이 필요하다. 설치가 필요하면 사용자 승인 후 `npm install -g @google/clasp@3.4.1`을 실행한다. Apps Script API가 꺼져 있으면 Google 설정 페이지를 열고 사용자가 켜도록 안내한다. [Apps Script API 설정](https://script.google.com/home/usersettings)
+2. Node.js 22 이상과 공식 `@google/clasp@3.4.1`이 필요하다. 설치가 필요하면 사용자 승인 후 `npm install -g @google/clasp@3.4.1`을 실행한다.
 3. 올바른 계정이 연결돼 있는지 `clasp show-authorized-user`로 확인한다. 로그인이 필요하면 `clasp login`을 실행하고 Drive 보관함 소유자에게 계정 선택과 권한 승인을 맡긴다. clasp는 홈 폴더의 인증 정보를 재배포에 재사용한다. 이 파일은 열어 보거나 공유하지 않는다.
 4. Google 배포를 승인받으면 `python twogphone.py mobile deploy`를 실행한다. 명령이 프로젝트 생성, 번들 업로드, 배포 및 주소 저장을 수행한다. 재배포할 때는 같은 2G폰 상태 폴더의 `mobile_deploy/.clasp.json`을 유지한다. 중단 후 잠금이 남으면 실행 중인 배포가 없는지 확인한 뒤 제거하고 재시도한다. 기존 수동 배포는 이 명령의 자동 갱신 대상에서 제외된다.
+   - 해당 Google 계정의 Apps Script API가 꺼져 있으면 명령이 설정 페이지를 기본 브라우저로 열고 중단한다. 브라우저가 열리지 않으면 출력된 링크를 연다. 사용자가 **Google Apps Script API**에서 **사용**을 켜면 AI가 같은 배포 명령을 다시 실행한다. [Apps Script API 설정](https://script.google.com/home/usersettings)
 5. PC 채팅의 모바일 설정 화면(`/mobile-setup`)을 열어 저장된 주소와 QR을 확인한다. 표시된 주소를 PC 브라우저에서 먼저 열고, Google이 권한 화면을 표시하면 같은 계정의 본인 프로젝트인지 확인한 뒤 사용자가 접근을 승인한다. AI는 현재 설정 화면의 복사 버튼과 PC 웹앱을 이용해 Drive 보관함 링크 및 키를 등록한다. 키 값은 대화·명령줄·QR에 남기지 않는다.
 6. PC 웹앱에서 연결 성공을 확인한 뒤 사용자에게 QR 스캔을 안내한다. 같은 Google 계정의 핸드폰에서 채팅 목록이 열리고 문자 왕복이 성공해야 연결 완료다.
 

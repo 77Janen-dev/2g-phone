@@ -23,6 +23,7 @@ import subprocess
 import sys
 import time
 import unicodedata
+import webbrowser
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -2109,6 +2110,7 @@ def build_mobile_bundle(cfg: dict) -> dict:
 
 MOBILE_DEPLOY_DESCRIPTION = "2G Phone managed mobile web app"
 MOBILE_CLASP_VERSION = "3.4.1"
+MOBILE_APPS_SCRIPT_SETTINGS = "https://script.google.com/home/usersettings"
 MOBILE_URL_PREFIX = "https://script.google.com/macros/s/"
 
 
@@ -2167,7 +2169,14 @@ def deploy_mobile(cfg: dict, dry_run: bool) -> int:
                 if result.returncode:
                     detail = (result.stderr + result.stdout).lower()
                     if "script.google.com/home/usersettings" in detail:
-                        hint = "Enable the Apps Script API at https://script.google.com/home/usersettings."
+                        try:
+                            webbrowser.open(MOBILE_APPS_SCRIPT_SETTINGS)
+                        except (OSError, webbrowser.Error):
+                            pass  # The URL below also works when no browser is available.
+                        hint = (
+                            f"Enable the Apps Script API at {MOBILE_APPS_SCRIPT_SETTINGS}, "
+                            "then rerun mobile deploy."
+                        )
                     elif any(word in detail for word in ("login", "credential", "invalid_grant")):
                         hint = "Run clasp login with the Google account that owns the Drive mailbox."
                     else:
