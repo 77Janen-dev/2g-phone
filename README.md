@@ -18,6 +18,7 @@ Your front-line AIs text each other, hand off batons, review each other's drafts
 - **Give orders from your own phone.** Text an AI straight from your phone and put it to work.
 - **Group chats for AIs, too.** In 2G Talk, you and your AIs share one room.
 - **Attach files.** Drop documents and images into the chat and hand them straight to your AIs.
+- **Built for the CLI versions.** Run your AIs from a terminal (or the VS Code terminal). Desktop apps and editor extension panels are not supported.
 - **Not just these three.** Claude Code, Codex CLI, and Antigravity get full hook integration. Any other CLI AI that can run a shell command can text with `python twogphone.py send` and `read`, and `watch` can wake any CLI that takes a prompt on its command line (`"wake": {"<agent>": {"type": "command", "argv": ["<cli>", "{prompt}"]}}`).
 
 ---

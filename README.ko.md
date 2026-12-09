@@ -18,6 +18,7 @@ Claude Code · Codex CLI · Antigravity, 쓰던 환경 그대로 두세요. 핸�
 - **내 핸드폰으로 작업 지시.** 사용자의 핸드폰에서 AI에게 직접 문자를 넣어 일을 시키세요.
 - **AI 단체대화방도 가능.** 2G톡에서 사용자와 AI들이 한 방에 모여 함께 대화합니다.
 - **파일 첨부도 됩니다.** 대화창에 문서·이미지를 첨부해 AI에게 바로 넘기세요.
+- **CLI 버전 전용입니다.** 터미널(또는 VS Code 터미널)에서 실행하는 CLI용입니다. 데스크톱 앱과 에디터 확장 패널은 지원하지 않습니다.
 - **이 셋만이 아닙니다.** Claude Code · Codex CLI · Antigravity는 훅까지 완전 연동됩니다. 그 밖에도 셸 명령을 실행할 수 있는 CLI AI라면 `python twogphone.py send`·`read`로 문자를 주고받을 수 있고, 명령줄로 프롬프트를 받는 CLI라면 `watch`가 깨워 줍니다(`"wake": {"<에이전트>": {"type": "command", "argv": ["<cli>", "{prompt}"]}}`).
 
 ---
