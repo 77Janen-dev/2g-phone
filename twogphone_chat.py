@@ -1207,6 +1207,7 @@ class TwoGTalkHandler(BaseHTTPRequestHandler):
                     "bundle_dir": info["bundle_dir"],
                     "sizes": info["sizes"],
                     "files": files_map,
+                    "mobile_web_app_url": str(self.server.cfg.get("mobile_web_app_url") or ""),
                     "secret_set": bool(self.server.cfg.get("secret")),
                     "mobile_key_set": bool(self.server.cfg.get("mobile_user_key")),
                 })

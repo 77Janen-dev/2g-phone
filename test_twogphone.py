@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ["TWOG_FORCE_HOOK"] = "1"  # tests run under `python -m unittest`, not a background agent
 import twogphone as g
@@ -16,6 +17,64 @@ def make_cfg(tmp, mailbox=None, machine="home", **extra):
     cfgfile.write_text(json.dumps(dict({"mailbox": mailbox or str(Path(tmp) / "mailbox"), "machine": machine,
                                         "aliases": {"클로드": "claude", "코덱스": "codex"}}, **extra)), encoding="utf-8")
     return g.load_config(cfgfile)
+
+
+class MobileDeployTest(unittest.TestCase):
+    def test_dry_run_creates_nothing_and_calls_no_tools(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "unused" / "config.json"
+            cfg = g.load_config(config)
+            with patch.object(g, "_clasp_command") as clasp:
+                self.assertEqual(g.deploy_mobile(cfg, dry_run=True), 0)
+            clasp.assert_not_called()
+            self.assertFalse(config.parent.exists())
+
+    def test_create_and_retry_update_keep_the_same_deployment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mailbox = root / "Google Drive" / "Mail"
+            mailbox.mkdir(parents=True)
+            cfg = g.load_config(root / "state" / "config.json")
+            cfg["mailbox"] = str(mailbox)
+            url = g.MOBILE_URL_PREFIX + "deployment_test/exec"
+            deploy_calls = []
+
+            def clasp(argv, *, cwd, **kwargs):
+                command, *args = argv[1:]
+                stdout = ""
+                if command == "create-script":
+                    self.assertFalse((cwd / "Index.html").exists())
+                    (cwd / ".clasp.json").write_text('{"scriptId":"standalone","rootDir":"."}', encoding="utf-8")
+                elif command == "list-deployments":
+                    current = {"deploymentId": "deployment_test", "versionNumber": 1,
+                               "description": g.MOBILE_DEPLOY_DESCRIPTION}
+                    stdout = json.dumps([current] if deploy_calls else [{"deploymentId": "HEAD"}])
+                elif command == "push":
+                    manifest = json.loads((cwd / "appsscript.json").read_text(encoding="utf-8"))
+                    self.assertEqual(manifest["webapp"]["access"], "MYSELF")
+                    self.assertTrue((cwd / "Index.html").is_file())
+                    self.assertTrue((cwd / "Code.gs").is_file())
+                elif command == "create-deployment":
+                    deploy_calls.append(args)
+                    stdout = '{"deploymentId":"deployment_test"}'
+                else:
+                    self.fail(f"Unexpected clasp call: {command}")
+                return g.subprocess.CompletedProcess(argv, 0, stdout, "")
+
+            with patch.object(g, "_clasp_command", return_value=["clasp"]), \
+                 patch.object(g.subprocess, "check_output", return_value=g.MOBILE_CLASP_VERSION), \
+                 patch.object(g.subprocess, "run", side_effect=clasp):
+                # Simulate losing the local URL write after Apps Script deployed it.
+                with patch.object(g, "_save_cfg_fields", side_effect=OSError("local write failed")):
+                    self.assertEqual(g.deploy_mobile(cfg, dry_run=False), 1)
+                self.assertEqual(g.deploy_mobile(cfg, dry_run=False), 0)
+                self.assertEqual(g.deploy_mobile(cfg, dry_run=False), 0)
+
+            self.assertNotIn("--deploymentId", deploy_calls[0])
+            self.assertEqual(deploy_calls[1][-2:], ["--deploymentId", "deployment_test"])
+            self.assertEqual(deploy_calls[2][-2:], deploy_calls[1][-2:])
+            self.assertEqual(g.load_config(Path(cfg["_config_path"]))["mobile_web_app_url"], url)
+            self.assertFalse((Path(cfg["_state"]) / "mobile_deploy" / ".deploy-lock").exists())
 
 
 class HookCommandTest(unittest.TestCase):

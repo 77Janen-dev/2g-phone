@@ -2107,9 +2107,128 @@ def build_mobile_bundle(cfg: dict) -> dict:
     }
 
 
+MOBILE_DEPLOY_DESCRIPTION = "2G Phone managed mobile web app"
+MOBILE_CLASP_VERSION = "3.4.1"
+MOBILE_URL_PREFIX = "https://script.google.com/macros/s/"
+
+
+def _clasp_command() -> list[str]:
+    node = shutil.which("node")
+    if not node:
+        raise ValueError("Install Node.js 22+ with user approval.")
+    version = subprocess.check_output([node, "--version"], text=True).strip()
+    match = re.fullmatch(r"v(\d+)\.\d+\.\d+", version)
+    if not match or int(match[1]) < 22:
+        raise ValueError("Node.js 22+ is required.")
+    launcher = shutil.which("clasp.cmd" if os.name == "nt" else "clasp")
+    if launcher and os.name == "nt":
+        # Use npm's installed JS entry point directly to avoid cmd.exe argument parsing.
+        entry = Path(launcher).parent / "node_modules/@google/clasp/build/src/index.js"
+        if entry.is_file():
+            return [node, str(entry)]
+    elif launcher:
+        return [launcher]
+    raise ValueError(f"Install @google/clasp@{MOBILE_CLASP_VERSION} with user approval.")
+
+
+def deploy_mobile(cfg: dict, dry_run: bool) -> int:
+    is_drive, mailbox = is_drive_mailbox(cfg.get("mailbox", ""))
+    project = Path(cfg["_state"]).resolve() / "mobile_deploy"
+    if dry_run:
+        print(f"Drive mailbox: {mailbox} ({'detected' if is_drive else 'required before deployment'})")
+        print(f"Project: {project} (Node.js 22+, clasp {MOBILE_CLASP_VERSION})")
+        print("Create standalone project if needed; build and push bundle; create or update private web app.")
+        print("Reuse the managed deployment ID on updates; save the URL for /mobile-setup and its QR.")
+        return 0
+    if not is_drive or not Path(mailbox).is_dir():
+        print("Set an existing Google Drive synced mailbox before deployment.", file=sys.stderr)
+        return 1
+
+    try:
+        project.mkdir(parents=True, exist_ok=True)
+        lock = project / ".deploy-lock"
+        try:
+            lock.mkdir()
+        except FileExistsError:
+            raise ValueError(f"Deployment already running or interrupted. Check {lock} before retrying.")
+        try:
+            command = _clasp_command()
+            if subprocess.check_output([*command, "--version"], text=True).strip() != MOBILE_CLASP_VERSION:
+                raise ValueError(f"Use clasp {MOBILE_CLASP_VERSION}.")
+
+            # Keep project selection independent of the invoking directory and clasp environment.
+            env = {key: value for key, value in os.environ.items() if key.lower() != "clasp_config_project"}
+
+            def run(*args: str) -> str:
+                result = subprocess.run(
+                    [*command, *args], cwd=project, capture_output=True, text=True,
+                    encoding="utf-8", env=env,
+                )
+                if result.returncode:
+                    detail = (result.stderr + result.stdout).lower()
+                    if "script.google.com/home/usersettings" in detail:
+                        hint = "Enable the Apps Script API at https://script.google.com/home/usersettings."
+                    elif any(word in detail for word in ("login", "credential", "invalid_grant")):
+                        hint = "Run clasp login with the Google account that owns the Drive mailbox."
+                    else:
+                        hint = "Check clasp authorization, Apps Script API settings, and project ownership."
+                    raise ValueError(f"clasp {args[0]} failed (exit {result.returncode}). {hint}")
+                return result.stdout
+
+            known_url = str(cfg.get("mobile_web_app_url") or "")
+            project_file = project / ".clasp.json"
+            if not project_file.is_file():
+                if known_url:
+                    raise ValueError("Restore mobile_deploy/.clasp.json before updating the existing web app.")
+                run("create-script", "--type", "standalone", "--title", "2G Phone", "--rootDir", ".")
+            project_data = json.loads(project_file.read_text(encoding="utf-8"))
+            if not project_data.get("scriptId") or (project / project_data.get("rootDir", ".")).resolve() != project:
+                raise ValueError("Unexpected clasp project settings in mobile_deploy/.clasp.json.")
+
+            deployments = json.loads(run("list-deployments", "--json"))
+            versioned = [item for item in deployments if item.get("versionNumber") is not None]
+            managed = [item for item in versioned if item.get("description") == MOBILE_DEPLOY_DESCRIPTION]
+            if len(managed) > 1 or (not managed and (known_url or versioned)):
+                raise ValueError("Could not identify a unique managed deployment. Check Apps Script deployments.")
+            deployment_id = managed[0]["deploymentId"] if managed else ""
+            if managed and not re.fullmatch(r"[A-Za-z0-9_-]+", deployment_id):
+                raise ValueError("Invalid deployment ID returned by clasp.")
+            if known_url and known_url != f"{MOBILE_URL_PREFIX}{deployment_id}/exec":
+                raise ValueError("The saved web app URL belongs to a different deployment.")
+
+            bundle = build_mobile_bundle(cfg)
+            source = Path(bundle["bundle_dir"])
+            manifest = json.loads((source / "appsscript.json").read_text(encoding="utf-8"))
+            if manifest.get("webapp") != {"executeAs": "USER_DEPLOYING", "access": "MYSELF"}:
+                raise ValueError("Mobile web app must be restricted to its deploying account.")
+            names = ("Code.gs", "Index.html", "appsscript.json")
+            (project / ".claspignore").write_text("**/**\n" + "".join(f"!{name}\n" for name in names), encoding="utf-8")
+            for name in names:
+                shutil.copyfile(source / name, project / name)
+            run("push", "--force")
+            deploy_args = ["create-deployment", "--description", MOBILE_DEPLOY_DESCRIPTION, "--json"]
+            if deployment_id:
+                deploy_args.extend(["--deploymentId", deployment_id])
+            returned_id = json.loads(run(*deploy_args))["deploymentId"]
+            if not re.fullmatch(r"[A-Za-z0-9_-]+", returned_id) or (deployment_id and returned_id != deployment_id):
+                raise ValueError("clasp returned an unexpected deployment ID.")
+            url = f"{MOBILE_URL_PREFIX}{returned_id}/exec"
+            _save_cfg_fields(cfg, {"mobile_web_app_url": url})
+            print(url)
+            print("Open mobile setup to connect the PC and display the phone QR.")
+            return 0
+        finally:
+            lock.rmdir()
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        print(f"Mobile deployment failed: {exc}", file=sys.stderr)
+        return 1
+
+
 def cmd_mobile(cfg: dict, args) -> int:
     subcmd = getattr(args, "mobile_cmd", "")
     lang = cfg.get("lang", "en")
+    if subcmd == "deploy":
+        return deploy_mobile(cfg, args.dry_run)
     if subcmd == "build":
         info = build_mobile_bundle(cfg)
         print(f"Built GAS bundle at {info['bundle_dir']}")
@@ -2196,6 +2315,8 @@ def main(argv=None) -> int:
     pms.add_argument("--no-open", action="store_true")
     pmsub.add_parser("build", help="build GAS mobile_bundle (Code.gs, Index.html, appsscript.json)")
     pmsub.add_parser("rotate", help="rotate mobile_user_key in config.json")
+    pmd = pmsub.add_parser("deploy", help="deploy or update the private GAS web app using clasp")
+    pmd.add_argument("--dry-run", action="store_true", help="show the deployment plan without changes")
 
     p = sub.add_parser("send", help="send a message")
     p.add_argument("--from", dest="sender", required=True)

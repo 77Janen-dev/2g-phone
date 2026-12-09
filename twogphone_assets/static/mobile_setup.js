@@ -45,6 +45,11 @@
       return;
     }
     bundleCache = data;
+    var urlInput = document.getElementById("gasWebAppUrl");
+    if (!urlInput.value && data.mobile_web_app_url) {
+      urlInput.value = data.mobile_web_app_url;
+      renderQr(urlInput.value);
+    }
     document.getElementById("szCodeGs").textContent = Math.round((data.sizes["Code.gs"] || 0) / 1024) + "KB";
     document.getElementById("szIndexHtml").textContent = Math.round((data.sizes["Index.html"] || 0) / 1024) + "KB";
     document.getElementById("szManifest").textContent = (data.sizes["appsscript.json"] || 0) + "B";
