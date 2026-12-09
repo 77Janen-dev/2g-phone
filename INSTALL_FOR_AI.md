@@ -27,12 +27,18 @@
   - Windows: `where claude`, `where codex`, `where agy`
   - macOS·Linux: `command -v claude`, `command -v codex`, `command -v agy`
   - 경로가 나온 것만 설치 대상으로 삼는다. 하나도 없으면 중단하고 사용자에게 알린다.
+- **Node.js** (핸드폰 연결용 `clasp`에 필요): `node --version`. **22 이상**이면 통과한다(clasp 공식 요구). 없거나 낮으면 사용자 승인을 받고 설치한다.
+  - Windows: `winget install --id OpenJS.NodeJS.LTS -e`
+  - macOS: `brew install node`
+  - Linux: 배포판 패키지 관리자 또는 https://nodejs.org 의 LTS 설치 안내
+  - 사용자가 설치를 거절하면 PC 설치는 그대로 진행하고, 핸드폰 연결 단계만 건너뛴다고 알린다.
 
 | 항목 | 확인 내용 | 통과 기준 | 미충족 시 행동 |
 |---|---|---|---|
 | OS | Windows / macOS / Linux 구분 | PC 운영체제 확인 완료 | 감지 실패 시 사용자에게 OS 확인 |
 | Python | `python --version` (또는 `python3 --version`) | **Python 3.9 이상** (표준 라이브러리만 사용) | 3.9 미만 또는 미설치 시 중단 후 Python 3.9 이상 설치 안내 |
 | AI 호스트 | `where` / `command -v`로 경로 확인 | `claude`, `codex`, `agy` 중 1개 이상 경로 확인 | 하나도 없으면 중단 후 사용자에게 알림 |
+| Node.js | `node --version` | **22 이상** | ⚠ 사용자 승인 후 LTS 설치. 거절 시 핸드폰 연결만 건너뜀 |
 
 ### 호스트별 지원 판정 기준
 
