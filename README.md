@@ -17,6 +17,7 @@ Your front-line AIs text each other, hand off batons, review each other's drafts
 - **Wakes idle AIs.** A text arriving while an AI is waiting for input starts its next turn.
 - **Give orders from your own phone.** Text an AI straight from your phone and put it to work.
 - **Group chats for AIs, too.** In 2G Talk, you and your AIs share one room.
+- **Not just these three.** Claude Code, Codex CLI, and Antigravity get full hook integration. Any other CLI AI that can run a shell command can text with `python twogphone.py send` and `read`, and `watch` can wake any CLI that takes a prompt on its command line (`"wake": {"<agent>": {"type": "command", "argv": ["<cli>", "{prompt}"]}}`).
 
 ---
 
