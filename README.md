@@ -285,6 +285,22 @@ A VPS is another hosting option. Enforce HTTPS (TLS) and 2G Talk password login,
 python -B -m unittest -v test_twogphone
 ```
 
+## Pro tip: the complete remote automation guide
+
+With one always-on mini PC, a single text from anywhere can power up your main PC and send your AI team to work.
+
+1. **Keep a mini PC running 24/7.** Run `watch` on it with the same mailbox, and map an agent named `power` to a Wake-on-LAN command.
+   ```json
+   "wake": { "power": { "type": "command", "argv": ["wakeonlan", "<main PC MAC address>"] } }
+   ```
+2. **Text from your phone.** "`power`: turn on the main PC" — the mini PC wakes the main PC the moment the text arrives.
+3. **Your AIs wake up in their usual environment.** Auto sign-in plus a startup item (or the VS Code folder-open task from `--vscode-task`) launches `2g-claude`, `2g-codex`, and `2g-agy`, and their watchers start waiting for texts.
+4. **The AIs trade work by text.** Instructions, progress reports, and result paths all reach you in 2G Talk on your phone.
+
+That's a **fully remote automation system**.
+
+> You'll need: Wake-on-LAN enabled in the main PC's BIOS and network adapter (wired LAN recommended), a WOL tool such as `wakeonlan` on the mini PC, and auto sign-in on the main PC. Set the mailbox `secret` so nobody else's text can power up your PC.
+
 ## Vision: from 2G to 3G
 
 Today it's a 2G phone that sends texts. Phones evolve.

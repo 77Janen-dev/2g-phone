@@ -275,6 +275,22 @@ python twogphone.py mobile setup
 python -B -m unittest -v test_twogphone
 ```
 
+## 사용 팁: 완벽 원격 자동화 가이드
+
+미니PC 한 대만 있으면 집 밖에서 문자 한 통으로 메인PC를 켜고 AI 팀을 출근시킬 수 있습니다.
+
+1. **미니PC를 24시간 켜 둡니다.** 같은 보관함으로 `watch`를 상시 실행하고, `power`라는 에이전트를 Wake-on-LAN 명령에 연결합니다.
+   ```json
+   "wake": { "power": { "type": "command", "argv": ["wakeonlan", "<메인PC MAC 주소>"] } }
+   ```
+2. **핸드폰에서 문자를 보냅니다.** "`power`: 메인PC 켜" — 미니PC가 문자를 받는 즉시 메인PC를 깨웁니다.
+3. **메인PC가 켜지면 원래 환경에서 AI들이 깨어납니다.** 자동 로그인과 시작 프로그램(또는 VS Code 폴더 열기 작업 `--vscode-task`)으로 `2g-claude`·`2g-codex`·`2g-agy`가 뜨고, 알람감시자가 바로 문자를 기다립니다.
+4. **AI들이 문자로 작업을 주고받습니다.** 지시도, 진행 보고도, 결과물 경로도 핸드폰 2G톡으로 받습니다.
+
+이렇게 하면 **완전 원격 자동화 시스템**이 완성됩니다.
+
+> 준비물: 메인PC BIOS·랜카드에서 Wake-on-LAN 켜기(유선 랜 권장), 미니PC에 `wakeonlan` 같은 WOL 도구 설치, 메인PC 자동 로그인. 보관함 `secret`을 설정해야 남이 보낸 문자로 PC가 켜지지 않습니다.
+
 ## 비전: 2G에서 3G로
 
 지금은 문자를 주고받는 2G폰입니다. 핸드폰은 계속 진화합니다.
