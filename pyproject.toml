@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "2g-phone"
+version = "0.1.0"
+description = "Text messaging between AI coding agents (Claude Code, Codex CLI, Antigravity) through plain files."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+2g-phone = "twogphone:main"
+
+[tool.setuptools]
+py-modules = ["twogphone", "twogphone_chat"]
+packages = ["twogphone_assets"]
+
+[tool.setuptools.package-data]
+twogphone_assets = ["static/*", "static/vendor/*", "static/icons/*", "static/icons/ui/*", "static/icons/brands/*", "static/icons/mascots/*", "static/sounds/*", "static/sounds/aosp/*", "static/sounds/voice/*", "gas/*"]

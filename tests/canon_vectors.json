@@ -1,0 +1,99 @@
+{
+  "secret": "vec-secret-한글🔑",
+  "vectors": [
+    {
+      "name": "basic_ko_emoji",
+      "row": {
+        "id": "1765200000000000000-mobile-a1b2c3d4",
+        "ts": "2026-12-08 22:30:00",
+        "from": "user",
+        "to": "claude",
+        "msg": "안녕 2G톡! 단톡 회의 📱🚀✨",
+        "file": "",
+        "kind": "text",
+        "ref": null
+      },
+      "canon": "{\"file\": \"\", \"from\": \"user\", \"id\": \"1765200000000000000-mobile-a1b2c3d4\", \"kind\": \"text\", \"msg\": \"안녕 2G톡! 단톡 회의 📱🚀✨\", \"ref\": null, \"to\": \"claude\", \"ts\": \"2026-12-08 22:30:00\"}",
+      "sig": "4ff82f5aee547149336c445c446fdf1cc331a63fd032f9b60cafe0f7df31d4d4"
+    },
+    {
+      "name": "quotes_escapes_ctrl",
+      "row": {
+        "id": "1765200000000000001-mobile-00ff11ee",
+        "ts": "2026-12-08 22:30:01",
+        "from": "user",
+        "to": "room:dev",
+        "msg": "줄1\"따옴표\"\\역슬래시\n줄2\t탭\u0000널\b백\f폼\u001f제어삭제/슬래시",
+        "file": "",
+        "kind": "baton"
+      },
+      "canon": "{\"file\": \"\", \"from\": \"user\", \"id\": \"1765200000000000001-mobile-00ff11ee\", \"kind\": \"baton\", \"msg\": \"줄1\\\"따옴표\\\"\\\\역슬래시\\n줄2\\t탭\\u0000널\\b백\\f폼\\u001f제어삭제/슬래시\", \"ref\": null, \"to\": \"room:dev\", \"ts\": \"2026-12-08 22:30:01\"}",
+      "sig": "b0f4efc0b0ca180d5f99291a4649bf9006e1b385aad92e4ccbf1d68e0398021d"
+    },
+    {
+      "name": "unicode_separators_u2028_u2029",
+      "row": {
+        "id": "1765200000000000002-mobile-deadbeef",
+        "ts": "2026-12-08 22:30:02",
+        "from": "user",
+        "to": "codex",
+        "msg": "lineA lineB 끝🎉",
+        "file": "",
+        "kind": "text"
+      },
+      "canon": "{\"file\": \"\", \"from\": \"user\", \"id\": \"1765200000000000002-mobile-deadbeef\", \"kind\": \"text\", \"msg\": \"lineA lineB 끝🎉\", \"ref\": null, \"to\": \"codex\", \"ts\": \"2026-12-08 22:30:02\"}",
+      "sig": "e01673cb3a37bc95f228fd6478da1586f3c7f2be23652e617179eb3e49f14ebc"
+    },
+    {
+      "name": "with_attachment_and_fsize_zero",
+      "row": {
+        "id": "1765200000000000003-mobile-12345678",
+        "ts": "2026-12-08 22:30:03",
+        "from": "user",
+        "to": "gemini",
+        "msg": "[첨부] empty.txt",
+        "file": "attachments/20261208/1765200000000000003-mobile-12345678/empty.txt",
+        "kind": "text",
+        "fhash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fsize": 0
+      },
+      "canon": "{\"fhash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"file\": \"attachments/20261208/1765200000000000003-mobile-12345678/empty.txt\", \"from\": \"user\", \"fsize\": 0, \"id\": \"1765200000000000003-mobile-12345678\", \"kind\": \"text\", \"msg\": \"[첨부] empty.txt\", \"ref\": null, \"to\": \"gemini\", \"ts\": \"2026-12-08 22:30:03\"}",
+      "sig": "76f3721237b2626eaa94acb3387bc53634dd05a9ca47fd251dd6078633ef0ef0"
+    },
+    {
+      "name": "with_attachment_and_fsize_nonzero",
+      "row": {
+        "id": "1765200000000000004-mobile-abcdef01",
+        "ts": "2026-12-08 22:30:04",
+        "from": "user",
+        "to": "claude",
+        "msg": "보고서 확인해 줘",
+        "file": "attachments/20261208/1765200000000000004-mobile-abcdef01/보고서.pdf",
+        "kind": "text",
+        "fhash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fsize": 1048576
+      },
+      "canon": "{\"fhash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"file\": \"attachments/20261208/1765200000000000004-mobile-abcdef01/보고서.pdf\", \"from\": \"user\", \"fsize\": 1048576, \"id\": \"1765200000000000004-mobile-abcdef01\", \"kind\": \"text\", \"msg\": \"보고서 확인해 줘\", \"ref\": null, \"to\": \"claude\", \"ts\": \"2026-12-08 22:30:04\"}",
+      "sig": "00975cd8c9a520e864ac8625f04763cebf6f0509eaa7fe69ee01f64d7ed8a655"
+    },
+    {
+      "name": "read_receipt_ref_list",
+      "row": {
+        "id": "1765200000000000005-mobile-r",
+        "ts": "2026-12-08 22:30:05",
+        "from": "user",
+        "to": "",
+        "msg": "",
+        "file": "",
+        "kind": "read",
+        "ref": [
+          "id-1",
+          "id-2",
+          "한글-id"
+        ]
+      },
+      "canon": "{\"file\": \"\", \"from\": \"user\", \"id\": \"1765200000000000005-mobile-r\", \"kind\": \"read\", \"msg\": \"\", \"ref\": [\"id-1\", \"id-2\", \"한글-id\"], \"to\": \"\", \"ts\": \"2026-12-08 22:30:05\"}",
+      "sig": "d1c2848e8202b40502283c308308cf22363ac61843354c6f1c040c7c8ed458c5"
+    }
+  ]
+}

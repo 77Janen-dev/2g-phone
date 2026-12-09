@@ -1,0 +1,40 @@
+{
+  "sounds": [
+    {
+      "id": "tugitok_baby",
+      "name": "투지톡 (아기톤)",
+      "desc": "Qwen3-TTS CustomVoice 내장 화자(Sohee, 순수 원음) · \"투지톡!\"",
+      "file": "tugitok_baby.wav",
+      "duration_s": 0.756,
+      "size_bytes": 33376,
+      "license": "Apache-2.0 (Qwen3-TTS-12Hz-1.7B-CustomVoice)"
+    },
+    {
+      "id": "tugitok_woman",
+      "name": "투지톡 (성인 여자)",
+      "desc": "Qwen3-TTS CustomVoice 내장 화자(Sohee, 순수 원음) · \"투지톡!\"",
+      "file": "tugitok_woman.wav",
+      "duration_s": 0.619,
+      "size_bytes": 27322,
+      "license": "Apache-2.0 (Qwen3-TTS-12Hz-1.7B-CustomVoice)"
+    },
+    {
+      "id": "tugitok_man",
+      "name": "투지톡 (성인 남자)",
+      "desc": "Qwen3-TTS CustomVoice 내장 화자(Ryan) · \"투지톡!\"",
+      "file": "tugitok_man.wav",
+      "duration_s": 0.554,
+      "size_bytes": 24494,
+      "license": "Apache-2.0 (Qwen3-TTS-12Hz-1.7B-CustomVoice)"
+    },
+    {
+      "id": "tugitok_grandpa",
+      "name": "투지톡 (할아버지)",
+      "desc": "Qwen3-TTS CustomVoice 내장 화자(Uncle_Fu) · \"투지톡!\"",
+      "file": "tugitok_grandpa.wav",
+      "duration_s": 0.893,
+      "size_bytes": 39426,
+      "license": "Apache-2.0 (Qwen3-TTS-12Hz-1.7B-CustomVoice)"
+    }
+  ]
+}

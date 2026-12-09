@@ -1,0 +1,80 @@
+<!-- GAS 첫 실행 연결 화면 -->
+<div id="gasSetupView" class="gate-shell" hidden>
+  <header class="gate-topbar">
+    <div class="brand-lockup">
+      <span class="app-icon" aria-hidden="true"></span>
+      <span class="brand-title">2G톡</span>
+      <span class="brand-sub">핸드폰 연결</span>
+    </div>
+    <button type="button" class="icon-btn-toolbar js-theme-toggle" aria-label="테마 전환" title="테마 전환">
+      <span class="ms-icon ms-light_mode js-theme-icon" aria-hidden="true"></span>
+    </button>
+  </header>
+  <main class="login-main">
+    <form id="gasSetupForm" class="login-card" autocomplete="off">
+      <div class="login-hero">
+        <span class="app-icon login-logo" aria-hidden="true"></span>
+        <h1>보관함과 키 연결</h1>
+        <p>연결 정보는 이 구글 계정의 개인 저장소(<code>UserProperties</code>)에 저장되어 PC와 핸드폰에 자동 공유됩니다.</p>
+      </div>
+      <div class="subpanel" style="margin-bottom:14px;">
+        <h3>PC에서 이미 연결하셨나요?</h3>
+        <p class="field-help" style="margin-bottom:8px;">키를 핸드폰으로 옮길 필요 없이 PC 브라우저의 <code>/mobile-setup</code>에서 <strong>[이 PC에서 웹앱 열기]</strong>로 먼저 연결한 뒤, 이 화면을 <strong>새로고침</strong>하거나 아래 버튼을 누르세요.</p>
+        <button type="button" id="gasRecheckBtn" class="btn-primary btn-full">연결 상태 새로고침</button>
+      </div>
+      <div id="gasSetupAlert" class="inline-banner" role="alert" hidden></div>
+      <p class="field-help" style="margin:0 0 8px;"><strong>보조(직접 입력):</strong> 이 화면에서 바로 연결할 때만 아래 3칸을 붙여넣으세요.</p>
+      <div class="field-group">
+        <label for="gasFolderInput">구글 드라이브 보관함 주소 또는 폴더 ID</label>
+        <input id="gasFolderInput" type="text" required placeholder="https://drive.google.com/drive/folders/...">
+      </div>
+      <div class="field-group">
+        <label for="gasSecretInput">공용 서명 키 (SECRET)</label>
+        <input id="gasSecretInput" type="password" autocomplete="off" placeholder="PC /mobile-setup의 [SECRET 복사] 버튼으로 붙여넣기">
+      </div>
+      <div class="field-group">
+        <label for="gasMobileKeyInput">모바일 전용 서명 키 (MOBILE_USER_KEY)</label>
+        <input id="gasMobileKeyInput" type="password" autocomplete="off" placeholder="PC /mobile-setup의 [MOBILE_USER_KEY 복사] 버튼으로 붙여넣기">
+      </div>
+      <button type="submit" id="gasConnectBtn" class="btn-primary btn-full">연결 및 서명 시험</button>
+      <div class="subpanel" style="margin-top:12px;">
+        <h3>홈 화면에 추가 (바로가기)</h3>
+        <p class="field-help"><strong>안드로이드 크롬:</strong> 오른쪽 위 메뉴(⋮) → <em>홈 화면에 추가</em></p>
+        <p class="field-help"><strong>아이폰 사파리:</strong> 아래 공유 버튼(□↑) → <em>홈 화면에 추가</em></p>
+      </div>
+    </form>
+  </main>
+</div>
+
+<!-- GAS 간편 설정 모달 -->
+<div id="gasSettingsBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gasSettingsTitle" hidden>
+  <div class="icon-picker-modal room-modal">
+    <div class="icon-picker-head">
+      <h3 id="gasSettingsTitle" class="icon-picker-title">모바일 설정</h3>
+      <button type="button" id="closeGasSettingsBtn" class="modal-close-btn" aria-label="설정 창 닫기">
+        <span class="ms-icon ms-close" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="field-group">
+      <label for="gasThemeSelect">화면 테마</label>
+      <select id="gasThemeSelect">
+        <option value="system">시스템 따라가기</option>
+        <option value="light">라이트 모드</option>
+        <option value="dark">다크 모드</option>
+      </select>
+    </div>
+    <label class="checkbox-row">
+      <input id="gasNotifyEnabled" type="checkbox">
+      <span>새 문자 알림음 켜기</span>
+    </label>
+    <div class="field-group">
+      <label for="gasSoundSelect">알림음 (모바일 내장)</label>
+      <select id="gasSoundSelect"></select>
+    </div>
+    <p class="field-help">단톡방 만들기·수정·아이콘 변경은 보안과 용량 절약을 위해 PC 2G톡에서 진행해 주세요.</p>
+    <div class="room-modal-actions">
+      <button type="button" id="gasResetKeysBtn" class="btn-secondary is-danger">키/폴더 다시 연결</button>
+      <button type="button" id="gasSaveSettingsBtn" class="btn-primary">저장</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,274 @@
+/* 2G톡 디자인 토큰 (라이트 / 다크 / 시스템 테마 & 글자 크기 & 간격)
+ * - 모든 색상은 WCAG AA 4.5:1 이상 대비 준수
+ * - 외부 CDN/웹폰트 0건, 시스템 한글 글꼴 + 고정폭 글꼴 2종만 사용 */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --font-sans: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+  --font-mono: Consolas, "Courier New", monospace;
+
+  /* 간격 (4px 스케일) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* 둥글기 */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* 글꼴 크기 (기본 medium) */
+  --fs-xs: 11px;
+  --fs-sm: 12.5px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+
+  /* 앱 아이콘 */
+  --app-icon: url("/static/icons/icon_light.svg");
+
+  /* 라이트 팔레트 */
+  --stage-bg: #E5E7EB;
+  --surface-bg: #FFFFFF;
+  --surface-alt: #F3F4F6;
+  --surface-subtle: #F9FAFB;
+  --border-color: #D1D5DB;
+  --border-subtle: #E5E7EB;
+
+  --toolbar-bg: #191C21;
+  --toolbar-fg: #F9FAFB;
+  --toolbar-muted: #9CA3AF;
+
+  --sidebar-bg: #FFFFFF;
+  --sidebar-hover: #F3F4F6;
+  --sidebar-active: #ECEFF3;
+  --sidebar-border: #E5E7EB;
+
+  --chat-bg: #B2C7D9;
+  --chat-header-bg: #A9BFD2;
+  --chat-header-border: rgba(17, 24, 39, 0.12);
+  --date-pill-bg: rgba(31, 41, 55, 0.24);
+  --date-pill-fg: #111827;
+
+  --text-primary: #14171A;
+  --text-secondary: #374151;
+  --text-muted: #4B5563;
+  --chat-meta-fg: #1F2937;
+
+  --accent: #1A73E8;
+  --accent-hover: #1558B0;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #E8F0FE;
+  --accent-soft-fg: #13479B;
+
+  --danger: #B91C1C;
+  --danger-bg: #FEE2E2;
+  --danger-fg: #7F1D1D;
+  --success: #15803D;
+  --success-bg: #DCFCE7;
+  --success-fg: #14532D;
+  --warn-bg: #FEF3C7;
+  --warn-fg: #78350F;
+
+  --bubble-other-bg: #FFFFFF;
+  --bubble-other-fg: #14171A;
+  --bubble-boss-bg: #9EDFCF;
+  --bubble-boss-fg: #14171A;
+
+  --unread-boss-bg: #20262E;
+  --unread-boss-fg: #9EDFCF;
+  --unread-ai-bg: rgba(31, 41, 55, 0.14);
+  --unread-ai-fg: #1F2937;
+
+  --baton-strip-bg: #991B1B;
+  --baton-strip-fg: #FFFFFF;
+
+  --badge-unread-bg: #DC2626;
+  --badge-unread-fg: #FFFFFF;
+
+  --composer-bg: #FFFFFF;
+  --composer-border: #D1D5DB;
+  --input-bg: #F9FAFB;
+  --send-bg: #9EDFCF;
+  --send-fg: #14171A;
+  --send-disabled-bg: #E5E7EB;
+  --send-disabled-fg: #4B5563;
+
+  --card-file-bg: rgba(17, 24, 39, 0.06);
+  --card-file-border: rgba(17, 24, 39, 0.14);
+  --bubble-boss-card-bg: rgba(17, 24, 39, 0.07);
+
+  --status-alive: #16A34A;
+  --status-off: #6B7280;
+
+  --device-bezel: #181A1F;
+  --shadow-single: 0 12px 32px rgba(15, 23, 42, 0.16);
+  --focus-ring: 0 0 0 3px rgba(26, 115, 232, 0.35);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-icon: url("/static/icons/icon_dark.svg");
+
+  --stage-bg: #0F1216;
+  --surface-bg: #1B1F26;
+  --surface-alt: #242A33;
+  --surface-subtle: #14181E;
+  --border-color: #374151;
+  --border-subtle: #2C333F;
+
+  --toolbar-bg: #14181E;
+  --toolbar-fg: #F3F4F6;
+  --toolbar-muted: #9CA3AF;
+
+  --sidebar-bg: #1B1F26;
+  --sidebar-hover: #242A33;
+  --sidebar-active: #2B323D;
+  --sidebar-border: #2C333F;
+
+  --chat-bg: #14171C;
+  --chat-header-bg: #191D24;
+  --chat-header-border: #282F3A;
+  --date-pill-bg: #232933;
+  --date-pill-fg: #E5E7EB;
+
+  --text-primary: #F3F4F6;
+  --text-secondary: #D1D5DB;
+  --text-muted: #9CA3AF;
+  --chat-meta-fg: #9CA3AF;
+
+  --accent: #8AB4F8;
+  --accent-hover: #AECBFA;
+  --accent-fg: #111827;
+  --accent-soft: #1E293B;
+  --accent-soft-fg: #BFDBFE;
+
+  --danger: #F87171;
+  --danger-bg: #450A0A;
+  --danger-fg: #FECACA;
+  --success: #4ADE80;
+  --success-bg: #052E16;
+  --success-fg: #BBF7D0;
+  --warn-bg: #451A03;
+  --warn-fg: #FDE68A;
+
+  --bubble-other-bg: #262C36;
+  --bubble-other-fg: #F3F4F6;
+  --bubble-boss-bg: #9EDFCF;
+  --bubble-boss-fg: #14171A;
+
+  --unread-boss-bg: transparent;
+  --unread-boss-fg: #FACC15;
+  --unread-ai-bg: rgba(255, 255, 255, 0.09);
+  --unread-ai-fg: #D1D5DB;
+
+  --composer-bg: #1B1F26;
+  --composer-border: #2C333F;
+  --input-bg: #13161B;
+  --send-bg: #9EDFCF;
+  --send-fg: #14171A;
+  --send-disabled-bg: #2A303B;
+  --send-disabled-fg: #9CA3AF;
+
+  --card-file-bg: rgba(255, 255, 255, 0.08);
+  --card-file-border: rgba(255, 255, 255, 0.18);
+  --bubble-boss-card-bg: rgba(20, 23, 26, 0.09);
+
+  --status-alive: #22C55E;
+  --status-off: #9CA3AF;
+
+  --device-bezel: #262B34;
+  --shadow-single: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --focus-ring: 0 0 0 3px rgba(138, 180, 248, 0.42);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --app-icon: url("/static/icons/icon_dark.svg");
+    --stage-bg: #0F1216;
+    --surface-bg: #1B1F26;
+    --surface-alt: #242A33;
+    --surface-subtle: #14181E;
+    --border-color: #374151;
+    --border-subtle: #2C333F;
+    --toolbar-bg: #14181E;
+    --toolbar-fg: #F3F4F6;
+    --toolbar-muted: #9CA3AF;
+    --sidebar-bg: #1B1F26;
+    --sidebar-hover: #242A33;
+    --sidebar-active: #2B323D;
+    --sidebar-border: #2C333F;
+    --chat-bg: #14171C;
+    --chat-header-bg: #191D24;
+    --chat-header-border: #282F3A;
+    --date-pill-bg: #232933;
+    --date-pill-fg: #E5E7EB;
+    --text-primary: #F3F4F6;
+    --text-secondary: #D1D5DB;
+    --text-muted: #9CA3AF;
+    --chat-meta-fg: #9CA3AF;
+    --accent: #8AB4F8;
+    --accent-hover: #AECBFA;
+    --accent-fg: #111827;
+    --accent-soft: #1E293B;
+    --accent-soft-fg: #BFDBFE;
+    --danger: #F87171;
+    --danger-bg: #450A0A;
+    --danger-fg: #FECACA;
+    --success: #4ADE80;
+    --success-bg: #052E16;
+    --success-fg: #BBF7D0;
+    --warn-bg: #451A03;
+    --warn-fg: #FDE68A;
+    --bubble-other-bg: #262C36;
+    --bubble-other-fg: #F3F4F6;
+    --bubble-boss-bg: #9EDFCF;
+    --bubble-boss-fg: #14171A;
+    --unread-boss-bg: transparent;
+    --unread-boss-fg: #FACC15;
+    --unread-ai-bg: rgba(255, 255, 255, 0.09);
+    --unread-ai-fg: #D1D5DB;
+    --composer-bg: #1B1F26;
+    --composer-border: #2C333F;
+    --input-bg: #13161B;
+    --send-bg: #9EDFCF;
+    --send-fg: #14171A;
+    --send-disabled-bg: #2A303B;
+    --send-disabled-fg: #9CA3AF;
+    --card-file-bg: rgba(255, 255, 255, 0.08);
+    --card-file-border: rgba(255, 255, 255, 0.18);
+    --bubble-boss-card-bg: rgba(20, 23, 26, 0.09);
+    --status-alive: #22C55E;
+    --status-off: #9CA3AF;
+    --device-bezel: #262B34;
+    --shadow-single: 0 14px 36px rgba(0, 0, 0, 0.48);
+    --focus-ring: 0 0 0 3px rgba(138, 180, 248, 0.42);
+  }
+}
+
+:root[data-font-size="small"] {
+  --fs-xs: 10.5px;
+  --fs-sm: 11.5px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16.5px;
+  --fs-xl: 20px;
+}
+
+:root[data-font-size="large"] {
+  --fs-xs: 12px;
+  --fs-sm: 13.5px;
+  --fs-base: 15.5px;
+  --fs-md: 17px;
+  --fs-lg: 20px;
+  --fs-xl: 24px;
+}

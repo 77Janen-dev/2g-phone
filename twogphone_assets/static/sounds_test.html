@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2G톡 알림음 샘플 시험 페이지</title>
+  <link rel="stylesheet" href="/static/tokens.css">
+  <script src="/static/theme-init.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: var(--font-sans);
+      background: var(--stage-bg);
+      color: var(--text-primary);
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    .lead { margin: 0 0 18px; color: var(--text-secondary); font-size: 13.5px; }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg, #fff);
+    }
+    .list { display: grid; gap: 10px; }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-alt);
+    }
+    .row.is-playing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.22);
+    }
+    .meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>2G톡 알림음 7종 샘플 시험 페이지</h1>
+    <p class="lead">Python 표준 라이브러리(<code>tools/make_sounds.py</code>)로 직접 합성한 무저작권 WAV 샘플입니다. (각 1.5초 이하 · 100KB 이하 · 피크 정규화)</p>
+    <div class="controls">
+      <button type="button" id="playAllBtn" class="btn btn-primary">7종 순서대로 들어보기</button>
+      <label for="volRange">음량 <strong id="volVal">80%</strong></label>
+      <input type="range" id="volRange" min="0" max="100" value="80">
+      <a href="/" class="btn" style="text-decoration:none;">2G톡으로 이동</a>
+    </div>
+    <div id="soundList" class="list"></div>
+    <h2 style="margin:24px 0 8px;font-size:17px;">"투지톡!" 음성 알림 4종 (Qwen3-TTS CustomVoice · Apache-2.0)</h2>
+    <p class="lead">내장 기본 화자(<code>Sohee</code>·<code>Ryan</code>·<code>Uncle_Fu</code>)로 생성한 아기톤·성인 여자·성인 남자·할아버지 버전입니다. (1초 내외 피크 정규화 WAV)</p>
+    <div id="voiceList" class="list"></div>
+    <h2 style="margin:24px 0 8px;font-size:17px;">AOSP 순정 알림음 후보 5종 (Apache-2.0)</h2>
+    <p class="lead"><code>frameworks/base/data/sounds</code> 순정 에셋 후보입니다. 들어보신 뒤 원하는 소리만 정식 목록에 포함할 수 있습니다.</p>
+    <div id="aospList" class="list"></div>
+  </main>
+  <script>
+    (async function () {
+      const listEl = document.getElementById("soundList");
+      const volEl = document.getElementById("volRange");
+      const volVal = document.getElementById("volVal");
+      const playAllBtn = document.getElementById("playAllBtn");
+      let curAudio = null;
+      let items = [];
+
+      volEl.addEventListener("input", () => {
+        volVal.textContent = volEl.value + "%";
+      });
+
+      function playOne(item, row, baseUrl) {
+        return new Promise((resolve) => {
+          if (curAudio) { curAudio.pause(); curAudio = null; }
+          document.querySelectorAll(".row.is-playing").forEach((r) => r.classList.remove("is-playing"));
+          row.classList.add("is-playing");
+          const audio = new Audio((baseUrl || "/static/sounds/") + item.file);
+          audio.volume = Number(volEl.value) / 100;
+          curAudio = audio;
+          const done = () => {
+            row.classList.remove("is-playing");
+            resolve();
+          };
+          audio.addEventListener("ended", done, { once: true });
+          audio.addEventListener("error", done, { once: true });
+          audio.play().catch(done);
+        });
+      }
+
+      function renderRows(targetEl, rows, baseUrl) {
+        rows.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "row";
+          row.dataset.id = item.id;
+          const left = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = item.name + " (" + item.id + ")";
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const durTxt = item.duration_s ? `${item.duration_s}s · ` : "";
+          const licTxt = item.license ? ` · ${item.license}` : "";
+          meta.textContent = `${item.desc} · ${durTxt}${(item.size_bytes / 1024).toFixed(1)}KB${licTxt}`;
+          left.appendChild(title);
+          left.appendChild(meta);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn";
+          btn.textContent = "들어보기";
+          btn.addEventListener("click", () => playOne(item, row, baseUrl));
+          row.appendChild(left);
+          row.appendChild(btn);
+          targetEl.appendChild(row);
+        });
+      }
+
+      const resp = await fetch("/static/sounds/index.json", { cache: "no-store" });
+      const data = await resp.json();
+      items = data.sounds || [];
+      renderRows(listEl, items, "/static/sounds/");
+
+      const voiceEl = document.getElementById("voiceList");
+      try {
+        const vResp = await fetch("/static/sounds/voice/index.json", { cache: "no-store" });
+        if (vResp.ok) {
+          const vData = await vResp.json();
+          renderRows(voiceEl, vData.sounds || [], "/static/sounds/voice/");
+        }
+      } catch (_) {}
+
+      const aospEl = document.getElementById("aospList");
+      try {
+        const aResp = await fetch("/static/sounds/aosp/index.json", { cache: "no-store" });
+        if (aResp.ok) {
+          const aData = await aResp.json();
+          renderRows(aospEl, aData.sounds || [], "/static/sounds/aosp/");
+        }
+      } catch (_) {}
+
+      playAllBtn.addEventListener("click", async () => {
+        playAllBtn.disabled = true;
+        for (const item of items) {
+          const row = listEl.querySelector(`[data-id="${item.id}"]`);
+          await playOne(item, row, "/static/sounds/");
+          await new Promise((r) => setTimeout(r, 260));
+        }
+        playAllBtn.disabled = false;
+      });
+    })();
+  </script>
+</body>
+</html>

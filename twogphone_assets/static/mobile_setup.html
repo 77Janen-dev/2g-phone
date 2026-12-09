@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {{CSRF_TOKEN_META}}
+  <link rel="icon" type="image/svg+xml" id="app-favicon" href="/favicon.svg">
+  <title>2G톡 — 핸드폰 연결 안내 (Apps Script)</title>
+  <script src="/static/theme-init.js"></script>
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .ms-page{max-width:860px;margin:24px auto;padding:0 16px 48px;}
+    .ms-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+    .ms-card h2{margin:0 0 8px;font-size:1.1rem;}
+    .ms-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;}
+    .ms-warn{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);border-radius:12px;padding:14px;margin-top:10px;}
+    .ms-qr-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;background:#fff;border-radius:12px;border:1px solid var(--border);width:fit-content;margin-top:12px;}
+    .ms-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--bg-elevated);border:1px solid var(--border);}
+  </style>
+</head>
+<body>
+  <header class="gate-topbar">
+    <div class="brand-lockup">
+      <a href="/" class="icon-btn-toolbar" aria-label="채팅으로 돌아가기" title="채팅으로">
+        <span class="ms-icon ms-arrow_back" aria-hidden="true"></span>
+      </a>
+      <span class="app-icon" aria-hidden="true"></span>
+      <span class="brand-title">2G톡 핸드폰 연결</span>
+      <span class="brand-sub">Google Apps Script 웹앱</span>
+    </div>
+    <button type="button" class="icon-btn-toolbar js-theme-toggle" aria-label="테마 전환" title="테마 전환">
+      <span class="ms-icon ms-light_mode js-theme-icon" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main class="ms-page">
+    <div id="msStatusBanner" class="inline-banner" role="status" hidden></div>
+
+    <section class="ms-card">
+      <h2>1. Google Apps Script 프로젝트 만들기 · 파일 복사</h2>
+      <p class="step-lead">브라우저에서 <a href="https://script.google.com/home" target="_blank" rel="noopener noreferrer">script.google.com</a> 을 열고 <strong>새 프로젝트</strong>를 만든 뒤 아래 3개 파일 내용을 그대로 붙여넣으세요.</p>
+      <p class="field-help">프로젝트 설정(⚙️)에서 <strong>'appsscript.json' 매니페스트 파일 표시</strong>를 켜면 <code>appsscript.json</code>을 편집할 수 있습니다. (HTML 파일 이름은 정확히 <code>Index</code>로 생성)</p>
+      <div class="ms-row">
+        <button type="button" id="copyCodeGsBtn" class="btn-primary">Code.gs 복사 <span id="szCodeGs" class="ms-badge">...</span></button>
+        <button type="button" id="copyIndexHtmlBtn" class="btn-primary">Index.html 복사 <span id="szIndexHtml" class="ms-badge">...</span></button>
+        <button type="button" id="copyManifestBtn" class="btn-secondary">appsscript.json 복사 <span id="szManifest" class="ms-badge">...</span></button>
+        <button type="button" id="rebuildBundleBtn" class="btn-secondary">묶음 다시 빌드</button>
+      </div>
+      <p id="msBundlePath" class="field-help" style="margin-top:8px;"></p>
+    </section>
+
+    <section class="ms-card">
+      <h2>2. 웹앱 배포 &amp; "확인되지 않은 앱" 경고 안내</h2>
+      <p class="step-lead">오른쪽 위 <strong>배포 → 새 배포 → 유형: 웹 앱</strong> 선택 후 아래와 같이 설정하세요.</p>
+      <ul class="plain-feature-list">
+        <li><strong>다음 사용자 권한으로 실행 (Execute as):</strong> 나 (Me)</li>
+        <li><strong>액세스 권한이 있는 사용자 (Who has access):</strong> 나만 (Only myself)</li>
+        <li><strong>코드 업데이트 후 재배포할 때:</strong> <em>배포 → 배포 관리 → 수정(✏️) → 버전: <strong>새 버전</strong> → 배포</em> (웹앱 주소와 QR은 그대로 유지됩니다)</li>
+      </ul>
+      <div class="ms-warn">
+        <p style="margin:0 0 6px;"><strong>⚠️ 첫 실행 시 "Google이 이 앱을 확인하지 않았습니다" 경고가 뜰 때:</strong></p>
+        <p class="field-help" style="margin:0 0 6px;">외부 앱이 아니라 <strong>내가 내 구글 계정에 직접 코드를 붙여넣어 배포한 내 스크립트</strong>라서 뜨는 기본 경고입니다. 전체 코드는 공개되어 있으며(<code>oauthScopes</code>: <code>drive</code>만 사용, <code>UrlFetchApp</code> 외부 통신 없음), 아래 순서로 넘기면 됩니다.</p>
+        <p class="field-help" style="margin:0 0 6px;">① 왼쪽 아래 <strong>고급 (Advanced)</strong> 클릭 → ② 맨 아래 <strong>'2G톡(안전하지 않은 페이지로 이동)' / 'Go to ... (unsafe)'</strong> 클릭 → ③ Google Drive 권한 <strong>허용</strong></p>
+        <p class="field-help" style="margin:0;"><strong>EN:</strong> Because your script requests <code>drive</code> scope to read/write your own Drive mailbox folder, Google shows an "unverified app" screen for your personal script. Click <strong>Advanced</strong> → <strong>Go to ... (unsafe)</strong> → <strong>Allow</strong>. All source code is open and external network calls (<code>script.external_request</code>) are omitted.</p>
+      </div>
+    </section>
+
+    <section class="ms-card">
+      <h2>3. 웹앱 주소(URL) → 이 PC에서 먼저 연결 → 핸드폰 QR 스캔</h2>
+      <p class="step-lead">배포 완료 후 나온 <code>https://script.google.com/macros/s/.../exec</code> 주소를 아래에 붙여넣으세요.</p>
+      <div class="field-group">
+        <label for="gasWebAppUrl">GAS 웹앱 주소</label>
+        <div class="ms-row" style="margin-top:4px;">
+          <input id="gasWebAppUrl" type="url" style="flex:1;min-width:260px;" placeholder="https://script.google.com/macros/s/.../exec">
+          <button type="button" id="openGasWebAppBtn" class="btn-primary" disabled>이 PC에서 웹앱 열기 (새 탭)</button>
+        </div>
+      </div>
+      <ol class="plain-feature-list" style="margin-top:10px;padding-left:18px;">
+        <li><strong>이 PC에서 먼저 연결 (권장):</strong> 위 <strong>[이 PC에서 웹앱 열기]</strong>를 눌러 새 탭을 열고, 구글 드라이브 보관함 주소와 아래 4번의 <strong>[SECRET 복사] · [MOBILE_USER_KEY 복사]</strong> 값을 PC에서 그대로 붙여넣어 연결합니다. (<code>UserProperties</code>는 구글 계정 단위라 키를 핸드폰으로 옮길 필요가 없습니다.)</li>
+        <li><strong>핸드폰은 QR만 찍기:</strong> PC 연결이 끝나면 아래 QR 코드를 핸드폰으로 찍고 같은 구글 계정으로 로그인합니다.</li>
+        <li><strong>새로고침 &amp; 홈 화면 추가:</strong> 핸드폰에서 바로 채팅창이 열립니다(먼저 열어 두었다면 <em>새로고침</em> 후 <em>홈 화면에 추가</em>).</li>
+      </ol>
+      <div id="msQrWrap" class="ms-qr-box" hidden>
+        <canvas id="msQrCanvas" width="220" height="220" aria-label="2G톡 웹앱 QR 코드"></canvas>
+        <span id="msQrLabel" class="field-help" style="color:#111;margin:0;word-break:break-all;"></span>
+      </div>
+    </section>
+
+    <section class="ms-card">
+      <h2>4. 키 복사 (화면 비공개 · 클립보드 전용) &amp; 분실 시 재발급</h2>
+      <p class="step-lead">보안을 위해 키 값은 화면에 표시되지 않으며 버튼 클릭 시 클립보드로만 복사됩니다.</p>
+      <div class="ms-row">
+        <button type="button" id="copySecretBtn" class="btn-primary">SECRET 복사</button>
+        <button type="button" id="copyMobileKeyBtn" class="btn-primary">MOBILE_USER_KEY 복사</button>
+        <button type="button" id="rotateMobileKeyBtn" class="btn-secondary is-danger">MOBILE_USER_KEY 재발급 (분실 대비)</button>
+      </div>
+      <p class="field-help" style="margin-top:8px;">핸드폰을 분실했거나 키를 바꾸려면 <strong>재발급</strong>을 누른 뒤 구글 드라이브(Apps Script 배포 관리 → 배포 보관처리)에서 웹앱 접근도 함께 해제하세요.</p>
+    </section>
+  </main>
+
+  <script src="/static/vendor/qrcode.js"></script>
+  <script src="/static/mobile_setup.js"></script>
+</body>
+</html>

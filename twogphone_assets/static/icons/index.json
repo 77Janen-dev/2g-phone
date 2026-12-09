@@ -1,0 +1,304 @@
+{
+  "brands": [
+    {
+      "id": "claudecode",
+      "name": "Claude Code",
+      "file": "brands/claudecode.svg",
+      "bg": "#f6ede4",
+      "keywords": [
+        "claude code",
+        "claudecode",
+        "anthropic",
+        "클로드 코드"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": false,
+      "color": "#D97757"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "file": "brands/codex.svg",
+      "bg": "#eef7f3",
+      "keywords": [
+        "codex",
+        "openai",
+        "코덱스"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": false,
+      "color": "multi"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "file": "brands/claude.svg",
+      "bg": "#f6ede4",
+      "keywords": [
+        "claude",
+        "anthropic",
+        "클로드"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#D97757"
+    },
+    {
+      "id": "openai",
+      "name": "ChatGPT",
+      "file": "brands/openai.svg",
+      "bg": "#eef7f3",
+      "keywords": [
+        "openai",
+        "chatgpt",
+        "codex",
+        "코덱스",
+        "챗지피티"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": true,
+      "color": "#000000"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "file": "brands/gemini.svg",
+      "bg": "#eaf2ff",
+      "keywords": [
+        "gemini",
+        "google",
+        "제미나이"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": false,
+      "color": "multi"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "file": "brands/deepseek.svg",
+      "bg": "#eaf0ff",
+      "keywords": [
+        "deepseek",
+        "딥시크"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#5786FE"
+    },
+    {
+      "id": "nvidia",
+      "name": "Nemotron / NVIDIA",
+      "file": "brands/nvidia.svg",
+      "bg": "#edf7e8",
+      "keywords": [
+        "nvidia",
+        "nemotron",
+        "엔비디아",
+        "네모트론"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#76B900"
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "file": "brands/grok.svg",
+      "bg": "#f1f3f5",
+      "keywords": [
+        "grok",
+        "xai",
+        "그록"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": true,
+      "color": "#000000"
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen",
+      "file": "brands/qwen.svg",
+      "bg": "#f0ecff",
+      "keywords": [
+        "qwen",
+        "alibaba",
+        "큐원"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#6950EF"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "file": "brands/mistral.svg",
+      "bg": "#fff0e6",
+      "keywords": [
+        "mistral",
+        "미스트랄"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#FA520F"
+    },
+    {
+      "id": "llama",
+      "name": "Llama / Meta",
+      "file": "brands/llama.svg",
+      "bg": "#e8f3ff",
+      "keywords": [
+        "llama",
+        "meta",
+        "라마",
+        "메타"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#0467DF"
+    },
+    {
+      "id": "copilot",
+      "name": "Copilot",
+      "file": "brands/copilot.svg",
+      "bg": "#eef2f6",
+      "keywords": [
+        "copilot",
+        "github",
+        "코파일럿"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": true,
+      "color": "#000000"
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "file": "brands/perplexity.svg",
+      "bg": "#e8f6f7",
+      "keywords": [
+        "perplexity",
+        "퍼플렉시티"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#1FB8CD"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "file": "brands/kimi.svg",
+      "bg": "#edf2ff",
+      "keywords": [
+        "kimi",
+        "moonshot",
+        "키미"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": true,
+      "color": "#000000"
+    },
+    {
+      "id": "glm",
+      "name": "GLM",
+      "file": "brands/glm.svg",
+      "bg": "#eef5ff",
+      "keywords": [
+        "glm",
+        "chatglm",
+        "zhipu",
+        "지푸"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": false,
+      "color": "multi"
+    }
+  ],
+  "mascots": [
+    {
+      "id": "robot",
+      "name": "로봇",
+      "file": "mascots/robot.svg",
+      "keywords": [
+        "robot",
+        "bot",
+        "로봇"
+      ],
+      "license": "MIT"
+    },
+    {
+      "id": "cat",
+      "name": "고양이",
+      "file": "mascots/cat.svg",
+      "keywords": [
+        "cat",
+        "kitty",
+        "고양이"
+      ],
+      "license": "MIT"
+    },
+    {
+      "id": "fox",
+      "name": "여우",
+      "file": "mascots/fox.svg",
+      "keywords": [
+        "fox",
+        "여우"
+      ],
+      "license": "MIT"
+    },
+    {
+      "id": "owl",
+      "name": "올빼미",
+      "file": "mascots/owl.svg",
+      "keywords": [
+        "owl",
+        "부엉이",
+        "올빼미"
+      ],
+      "license": "MIT"
+    },
+    {
+      "id": "astronaut",
+      "name": "우주인",
+      "file": "mascots/astronaut.svg",
+      "keywords": [
+        "astronaut",
+        "space",
+        "우주인"
+      ],
+      "license": "MIT"
+    },
+    {
+      "id": "ghost",
+      "name": "유령",
+      "file": "mascots/ghost.svg",
+      "keywords": [
+        "ghost",
+        "유령"
+      ],
+      "license": "MIT"
+    },
+    {
+      "id": "star",
+      "name": "별",
+      "file": "mascots/star.svg",
+      "keywords": [
+        "star",
+        "별"
+      ],
+      "license": "MIT"
+    },
+    {
+      "id": "terminal",
+      "name": "터미널",
+      "file": "mascots/terminal.svg",
+      "keywords": [
+        "terminal",
+        "cli",
+        "터미널"
+      ],
+      "license": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {{CSRF_TOKEN_META}}
+  <link rel="icon" type="image/svg+xml" id="app-favicon" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/icons/light-apple-touch-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#1A73E8">
+  <title>2G톡 — 로컬 AI 직통 메신저</title>
+  <script src="/static/theme-init.js"></script>
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- 1. 시작 화면 (스플래시) -->
+  <div id="splash" class="splash-screen" role="status" aria-live="polite">
+    <div class="splash-card">
+      <span class="app-icon splash-logo" aria-hidden="true"></span>
+      <h1 class="splash-title">2G톡</h1>
+      <p class="splash-sub">내 PC와 드라이브로 연결되는 로컬 AI 직통 메신저</p>
+      <div id="splashLoading" class="splash-status">
+        <span class="splash-spinner" aria-hidden="true"></span>
+        <span>로컬 서버와 보관함 상태 확인 중</span>
+      </div>
+      <div id="splashOfflineHelp" class="splash-offline" hidden>
+        <p class="splash-offline-title">
+          <span class="ms-icon ms-warning" aria-hidden="true"></span>
+          <span>서버가 꺼져 있거나 응답하지 않습니다</span>
+        </p>
+        <p class="splash-offline-desc">PC 터미널에서 <code>twogphone.py chat</code> 또는 <code>start_chat.bat</code>를 실행한 뒤 다시 시도해 주세요.</p>
+        <button type="button" id="splashRetryBtn" class="btn-primary">다시 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAS_PC_ONLY_BEGIN -->
+  <!-- 2. 첫 설정 마법사 (처음 1회) -->
+  <div id="wizardView" class="gate-shell" hidden>
+    <header class="gate-topbar">
+      <div class="brand-lockup">
+        <span class="app-icon" aria-hidden="true"></span>
+        <span class="brand-title">2G톡</span>
+        <span class="brand-sub">초기 설정 마법사</span>
+      </div>
+      <button type="button" class="icon-btn-toolbar js-theme-toggle" aria-label="밝게/어둡게 테마 빠른 전환" title="테마 전환">
+        <span class="ms-icon ms-light_mode js-theme-icon" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main class="wizard-main">
+      <section class="wizard-card" aria-label="첫 설정 마법사">
+        <div class="wizard-progress-wrap">
+          <ol id="wizardStepsBar" class="wizard-steps" aria-label="설정 단계">
+            <li data-step="1" class="is-active"><span>1</span><em>환영</em></li>
+            <li data-step="2"><span>2</span><em>계정</em></li>
+            <li data-step="3"><span>3</span><em>보관함</em></li>
+            <li data-step="4"><span>4</span><em>AI 추가</em></li>
+            <li data-step="5"><span>5</span><em>알림</em></li>
+            <li data-step="6"><span>6</span><em>완료</em></li>
+          </ol>
+        </div>
+
+        <div id="wizardStatusBanner" class="inline-banner" role="alert" hidden></div>
+
+        <!-- 단계 1: 환영 -->
+        <div class="wizard-step-pane" data-pane="1">
+          <h2>2G톡에 오신 것을 환영합니다</h2>
+          <p class="step-lead">내 PC와 동기화 폴더만으로 AI 에이전트들과 1:1 및 단톡방 대화를 나눌 수 있습니다.</p>
+          <ul class="plain-feature-list">
+            <li><span class="ms-icon ms-lock" aria-hidden="true"></span><span>비밀번호는 이 PC에만 안전하게 해시 저장되며 외부 서버로 전송되지 않습니다.</span></li>
+            <li><span class="ms-icon ms-folder_open" aria-hidden="true"></span><span>구글드라이브 또는 로컬 폴더에 서명된 문자 파일을 보관합니다.</span></li>
+            <li><span class="ms-icon ms-smart_toy" aria-hidden="true"></span><span>대화할 AI 이름과 역할을 자유롭게 추가하고 관리할 수 있습니다.</span></li>
+          </ul>
+        </div>
+
+        <!-- 단계 2: 내 이름 + 비밀번호 -->
+        <div class="wizard-step-pane" data-pane="2" hidden>
+          <h2>내 이름과 잠금 비밀번호 만들기</h2>
+          <p class="step-lead">대화방에 표시될 이름과, 이 앱에 접속할 때 사용할 비밀번호(또는 4~8자리 PIN)를 정해 주세요.</p>
+          <div class="field-group">
+            <label for="wizUserName">내 표시 이름</label>
+            <input id="wizUserName" type="text" maxlength="40" placeholder="예: 사용자" autocomplete="name">
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="wizPassword">비밀번호 또는 PIN (4자 이상)</label>
+              <input id="wizPassword" type="password" maxlength="128" placeholder="4~128자 입력" autocomplete="new-password">
+            </div>
+            <div class="field-group">
+              <label for="wizPasswordConfirm">비밀번호 확인</label>
+              <input id="wizPasswordConfirm" type="password" maxlength="128" placeholder="한 번 더 입력" autocomplete="new-password">
+            </div>
+          </div>
+          <p class="field-help">비밀번호는 <code>scrypt</code> + 무작위 솔트로 <code>~/.2g-phone/auth.json</code>에만 저장됩니다.</p>
+        </div>
+
+        <!-- 단계 3: 보관함 위치 + 쓰기 시험 -->
+        <div class="wizard-step-pane" data-pane="3" hidden>
+          <h2>보관함 폴더 고르기</h2>
+          <p class="step-lead">문자가 저장될 공유 폴더를 선택하세요. 다른 PC와 함께 쓰려면 구글드라이브 동기화 폴더를 지정합니다.</p>
+          <div class="choice-pills" role="radiogroup" aria-label="보관함 방식">
+            <button type="button" class="choice-pill is-selected" data-mb-mode="drive">구글드라이브 폴더</button>
+            <button type="button" class="choice-pill" data-mb-mode="local">같은 PC 로컬 폴더</button>
+          </div>
+          <div class="field-group">
+            <label for="wizMailbox">보관함 폴더 경로</label>
+            <div class="input-with-btn">
+              <input id="wizMailbox" type="text" placeholder="예: G:\내 드라이브\AI_SMS\2g-mailbox 또는 D:\2g-mailbox">
+              <button type="button" id="wizTestMailboxBtn" class="btn-secondary">
+                <span class="ms-icon ms-refresh" aria-hidden="true"></span>
+                <span>쓰기 시험</span>
+              </button>
+            </div>
+          </div>
+          <div id="wizMailboxResult" class="probe-result" hidden></div>
+          <div class="field-group">
+            <label for="wizSecret">공용 서명 키 (선택 · 다른 PC와 같은 값 입력, 비우면 자동 생성)</label>
+            <input id="wizSecret" type="text" maxlength="128" placeholder="비워 두면 안전한 무작위 키를 자동 생성합니다">
+          </div>
+        </div>
+
+        <!-- 단계 4: 대화할 AI 추가 -->
+        <div class="wizard-step-pane" data-pane="4" hidden>
+          <h2>대화할 AI 추가</h2>
+          <p class="step-lead">설정에서 언제든 추가·삭제할 수 있습니다. 각 AI의 식별 ID는 CLI <code>--agent</code> 이름과 일치해야 합니다.</p>
+          <div id="wizAgentsList" class="agent-editor-list"></div>
+          <div class="agent-add-row">
+            <input id="wizNewAgentId" type="text" placeholder="ID (예: claude)" aria-label="새 AI ID">
+            <input id="wizNewAgentName" type="text" placeholder="표시 이름 (예: 클로드)" aria-label="새 AI 표시 이름">
+            <input id="wizNewAgentEngine" type="text" list="agentKindPresets" placeholder="종류/역할 (예: Claude Code, Codex)" aria-label="새 AI 종류">
+            <datalist id="agentKindPresets">
+              <option value="Claude Code">
+              <option value="Codex">
+              <option value="Gemini">
+              <option value="DeepSeek">
+              <option value="ChatGPT">
+              <option value="Grok">
+              <option value="Qwen">
+              <option value="Mistral">
+              <option value="Llama">
+              <option value="Copilot">
+              <option value="Perplexity">
+              <option value="Kimi">
+              <option value="GLM">
+            </datalist>
+            <button type="button" id="wizAddAgentBtn" class="btn-secondary">
+              <span class="ms-icon ms-add" aria-hidden="true"></span>
+              <span>추가</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 단계 5: 알림음 고르기 + 알림 켜기 -->
+        <div class="wizard-step-pane" data-pane="5" hidden>
+          <h2>알림음과 브라우저 알림 설정</h2>
+          <p class="step-lead">새 문자가 도착했을 때 들을 기본 소리를 고르고, 브라우저 알림을 켤 수 있습니다.</p>
+          <div class="field-group">
+            <label for="wizSoundSelect">기본 알림음</label>
+            <div class="input-with-btn">
+              <select id="wizSoundSelect">
+                <option value="tugitok" selected>투-지-톡 멜로디 (기본)</option>
+                <option value="tugitok_woman">투지톡! (성인 여자)</option>
+                <option value="tugitok_baby">투지톡! (아기톤)</option>
+                <option value="tugitok_man">투지톡! (성인 남자)</option>
+                <option value="tugitok_grandpa">투지톡! (할아버지)</option>
+                <option value="dingdong">2G 문자 띵동</option>
+                <option value="pager">옛날 삐삐</option>
+                <option value="coin">8비트 코인</option>
+                <option value="chime">부드러운 차임</option>
+                <option value="pop">짧은 팝</option>
+                <option value="alarm">긴급 경보</option>
+                <option value="silent">무음</option>
+              </select>
+              <button type="button" id="wizPreviewSoundBtn" class="btn-secondary">
+                <span class="ms-icon ms-volume_up" aria-hidden="true"></span>
+                <span>미리듣기</span>
+              </button>
+            </div>
+          </div>
+          <div class="notify-enable-box">
+            <div>
+              <strong>새 문자 알림 켜기</strong>
+              <p id="wizNotifyStatusText">아직 알림이 꺼져 있습니다.</p>
+            </div>
+            <button type="button" id="wizEnableNotifyBtn" class="btn-primary">
+              <span class="ms-icon ms-notifications" aria-hidden="true"></span>
+              <span>알림 켜기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 단계 6: 완료 -->
+        <div class="wizard-step-pane" data-pane="6" hidden>
+          <div class="wizard-done-head">
+            <span class="ms-icon ms-check_circle done-badge-icon" aria-hidden="true"></span>
+            <h2>초기 설정 준비가 끝났습니다</h2>
+          </div>
+          <p class="step-lead">아래 설정으로 2G톡을 시작합니다. 모든 항목은 설정 화면에서 다시 바꿀 수 있습니다.</p>
+          <dl id="wizSummaryList" class="summary-dl"></dl>
+        </div>
+
+        <footer class="wizard-footer">
+          <button type="button" id="wizPrevBtn" class="btn-secondary" hidden>
+            <span class="ms-icon ms-arrow_back" aria-hidden="true"></span>
+            <span>이전</span>
+          </button>
+          <span id="wizSavedHint" class="saved-hint">진행 내용은 단계마다 자동 저장됩니다</span>
+          <div class="wizard-footer-right">
+            <button type="button" id="wizNextBtn" class="btn-primary">
+              <span>다음</span>
+              <span class="ms-icon ms-arrow_forward" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="wizCompleteBtn" class="btn-primary" hidden>
+              <span>2G톡 시작하기</span>
+              <span class="ms-icon ms-check_circle" aria-hidden="true"></span>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- 3. 로그인 화면 -->
+  <div id="loginView" class="gate-shell" hidden>
+    <header class="gate-topbar">
+      <div class="brand-lockup">
+        <span class="app-icon" aria-hidden="true"></span>
+        <span class="brand-title">2G톡</span>
+        <span class="brand-sub">로컬 인증</span>
+      </div>
+      <button type="button" class="icon-btn-toolbar js-theme-toggle" aria-label="밝게/어둡게 테마 빠른 전환" title="테마 전환">
+        <span class="ms-icon ms-light_mode js-theme-icon" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main class="login-main">
+      <form id="loginForm" class="login-card" autocomplete="off">
+        <div class="login-hero">
+          <span class="app-icon login-logo" aria-hidden="true"></span>
+          <h1>2G톡 잠금 해제</h1>
+          <p>계속하려면 설정한 비밀번호 또는 PIN을 입력해 주세요.</p>
+        </div>
+
+        <div id="loginAlert" class="inline-banner is-error" role="alert" hidden></div>
+
+        <div class="field-group">
+          <label for="loginPassword">비밀번호 또는 PIN</label>
+          <div class="input-with-btn">
+            <input id="loginPassword" type="password" maxlength="128" required placeholder="비밀번호 입력" autocomplete="current-password">
+            <button type="button" id="toggleLoginPwBtn" class="btn-icon-only" aria-label="비밀번호 표시 전환">
+              <span class="ms-icon ms-visibility" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="loginRemember" type="checkbox">
+          <span>이 기기 기억하기 (30일)</span>
+        </label>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-primary btn-full">
+          <span class="ms-icon ms-lock" aria-hidden="true"></span>
+          <span>로그인</span>
+        </button>
+
+        <p class="login-forgot-note">
+          비밀번호를 잊으셨나요? PC 터미널에서 <code>twogphone.py chat --reset-password</code>를 실행해 재설정하세요.
+        </p>
+      </form>
+    </main>
+  </div>
+  <!-- GAS_PC_ONLY_END -->
+
+  <!-- 4. 메인 (채팅) 화면 -->
+  <div id="app" class="app-shell mode-desktop" hidden>
+    <header class="top-toolbar" role="banner">
+      <div class="brand-lockup">
+        <span class="app-icon" aria-hidden="true"></span>
+        <span class="brand-title">2G톡</span>
+        <span class="brand-sub">로컬 AI 직통 메신저</span>
+      </div>
+
+      <div class="device-switcher" role="group" aria-label="화면 기기 모드 선택">
+        <button type="button" class="device-btn is-active" data-device="desktop" aria-label="데스크탑 모드로 보기" aria-pressed="true">
+          <span class="ms-icon ms-desktop_windows" aria-hidden="true"></span>
+          <span>데스크탑</span>
+        </button>
+        <button type="button" class="device-btn" data-device="tablet" aria-label="태블릿 모드로 보기" aria-pressed="false">
+          <span class="ms-icon ms-tablet_mac" aria-hidden="true"></span>
+          <span>태블릿</span>
+        </button>
+        <button type="button" class="device-btn" data-device="phone" aria-label="핸드폰 모드로 보기" aria-pressed="false">
+          <span class="ms-icon ms-smartphone" aria-hidden="true"></span>
+          <span>핸드폰</span>
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="agent-pills" id="headerAgentPills" aria-label="AI 실시간 대기 상태"></div>
+        <div class="toolbar-actions">
+          <button type="button" id="themeToggleBtn" class="icon-btn-toolbar js-theme-toggle" aria-label="밝게/어둡게 테마 빠른 전환" title="테마 전환">
+            <span class="ms-icon ms-light_mode js-theme-icon" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="openSettingsBtn" class="icon-btn-toolbar" aria-label="설정 열기" title="설정">
+            <span class="ms-icon ms-settings" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="logoutBtn" class="icon-btn-toolbar" aria-label="로그아웃" title="로그아웃" hidden>
+            <span class="ms-icon ms-logout" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="offlineBanner" class="offline-banner" role="alert" hidden>
+      <span class="ms-icon ms-warning" aria-hidden="true"></span>
+      <span id="offlineBannerText">서버 연결 끊김 — 다시 시도 중(1.5초)</span>
+    </div>
+
+    <main class="stage-wrap">
+      <div id="deviceFrame" class="device-frame">
+        <div class="device-statusbar" aria-hidden="true">
+          <span id="deviceClock" class="status-clock">23:55</span>
+          <div class="device-notch"></div>
+          <div class="status-icons">
+            <span class="ms-icon ms-signal_cellular_alt" aria-hidden="true"></span>
+            <span class="status-2g">2G</span>
+            <span class="ms-icon ms-battery_full" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div id="messengerBody" class="messenger-body mobile-view-list">
+          <aside class="sidebar-panel" aria-label="채팅방 목록">
+            <div class="sidebar-header">
+              <h1 class="sidebar-title">채팅</h1>
+              <button type="button" id="newGroupRoomBtn" class="new-group-btn" aria-label="새 단톡방 만들기" title="새 단톡방 만들기">
+                <span class="ms-icon ms-group_add" aria-hidden="true"></span>
+                <span>새 단톡방</span>
+              </button>
+            </div>
+            <div id="roomList" class="room-list" role="listbox" tabindex="0" aria-label="대화방 목록"></div>
+          </aside>
+
+          <section class="chat-panel" aria-label="대화 내용">
+            <header class="chat-header">
+              <button type="button" id="mobileBackBtn" class="icon-btn mobile-back-btn" aria-label="채팅방 목록으로 뒤로가기">
+                <span class="ms-icon ms-arrow_back" aria-hidden="true"></span>
+              </button>
+              <div id="chatHeaderAvatarWrap" class="chat-header-avatar"></div>
+              <div class="chat-header-info">
+                <div class="chat-header-title-row">
+                  <h2 id="chatRoomTitle" class="chat-room-title">2G 단톡방</h2>
+                  <span id="chatMemberCount" class="chat-member-count">4</span>
+                </div>
+                <p id="chatRoomSub" class="chat-room-sub">대화 참여자</p>
+              </div>
+              <div id="chatHeaderActions" class="chat-header-actions"></div>
+            </header>
+
+            <div id="notifyUnlockBar" class="notify-unlock-bar" hidden>
+              <span>브라우저 정책상 소리를 들으려면 먼저 알림을 켜 주세요.</span>
+              <button type="button" id="unlockNotifyBtn" class="btn-ghost-sm">🔔 알림 켜기</button>
+            </div>
+
+            <div id="messageViewport" class="message-viewport" tabindex="0" aria-live="polite">
+              <div id="moreDaysWrap" class="more-days-wrap" hidden>
+                <button type="button" id="moreDaysBtn" class="more-days-btn" aria-label="하루 전 이전 대화 더 불러오기">이전 대화 더 보기</button>
+              </div>
+              <div id="messageList" class="message-list"></div>
+            </div>
+
+            <button type="button" id="newMsgJumpBtn" class="new-msg-jump" aria-label="새 문자로 이동" hidden>
+              <span>새 문자</span>
+              <span class="ms-icon ms-arrow_downward" aria-hidden="true"></span>
+            </button>
+
+            <div id="sendErrorBar" class="send-error-bar" role="alert" hidden>
+              <span class="ms-icon ms-warning" aria-hidden="true"></span>
+              <span id="sendErrorText" class="send-error-text">전송하지 못했습니다.</span>
+              <button type="button" id="retrySendBtn" class="retry-send-btn" aria-label="실패한 문자 다시 보내기">다시 보내기</button>
+            </div>
+
+            <footer class="composer-area">
+              <div id="readonlyBar" class="readonly-bar" hidden>
+                <span class="ms-icon ms-visibility" aria-hidden="true"></span>
+                <span id="readonlyBarText">AI끼리 대화 — 보기 전용 (엿보기)</span>
+              </div>
+
+              <div id="attachQueueBar" class="attach-queue-bar" hidden></div>
+
+              <form id="composerForm" class="composer-form" autocomplete="off">
+                <input type="file" id="attachInput" multiple hidden>
+                <button type="button" id="attachBtn" class="icon-btn-composer" aria-label="파일 첨부" title="파일 첨부 (최대 5개, 각 25MB 이하)">
+                  <span class="ms-icon ms-attach_file" aria-hidden="true"></span>
+                </button>
+                <button type="button" id="urgentToggleBtn" class="urgent-toggle-btn" aria-pressed="false" aria-label="긴급 바통으로 보내기 (작업 도중에도 즉시 알림)" title="켜면 긴급 바통으로 발송해 작업 중인 AI도 즉시 깨웁니다">
+                  <span class="urgent-dot" aria-hidden="true"></span>
+                  <span>긴급</span>
+                </button>
+                <textarea
+                  id="msgInput"
+                  class="msg-input"
+                  rows="1"
+                  maxlength="2000"
+                  placeholder="사용자 메시지 입력 (Enter 전송, Shift+Enter 줄바꿈)"
+                  aria-label="메시지 입력창"
+                ></textarea>
+                <button type="submit" id="sendBtn" class="send-btn" aria-label="메시지 전송">
+                  <span class="ms-icon ms-send" aria-hidden="true"></span>
+                  <span>전송</span>
+                </button>
+              </form>
+            </footer>
+          </section>
+        </div>
+
+        <div class="device-homebar" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <!-- AI 프로필 모달 -->
+    <div id="profileModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileModalName" hidden>
+      <div class="profile-modal">
+        <button type="button" id="closeProfileModalBtn" class="modal-close-btn" aria-label="프로필 창 닫기">
+          <span class="ms-icon ms-close" aria-hidden="true"></span>
+        </button>
+        <div class="profile-hero">
+          <img id="profileModalAvatar" class="profile-avatar-lg" alt="AI 프로필">
+          <button type="button" id="profileChangeIconBtn" class="btn-ghost-sm" aria-label="AI 아이콘 변경">아이콘 변경</button>
+          <div class="profile-status-badge" id="profileModalStatus" title="">
+            <span class="status-dot" id="profileModalDot"></span>
+            <span id="profileModalStatusText">대기 중</span>
+          </div>
+          <h3 id="profileModalName" class="profile-name">AI</h3>
+          <p id="profileModalTitle" class="profile-role">프로필</p>
+          <p id="profileModalEngine" class="profile-engine">AI</p>
+          <p id="profileModalLastSeen" class="profile-lastseen"></p>
+        </div>
+        <div class="profile-actions">
+          <button type="button" id="profileDirectChatBtn" class="profile-action-btn is-primary" aria-label="사용자와 1:1 대화방 열기">
+            1:1 대화
+          </button>
+          <button type="button" id="profileAllChatsBtn" class="profile-action-btn" aria-label="이 AI의 모든 대화 시간순 보기">
+            이 AI의 대화 모두
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 아이콘 고르기 모달 -->
+    <div id="iconPickerModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="iconPickerTitle" hidden>
+      <div class="icon-picker-modal">
+        <div class="icon-picker-head">
+          <h3 id="iconPickerTitle" class="icon-picker-title">아이콘 고르기</h3>
+          <button type="button" id="closeIconPickerBtn" class="modal-close-btn" aria-label="아이콘 선택 창 닫기">
+            <span class="ms-icon ms-close" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="icon-picker-controls">
+          <input type="search" id="iconSearchInput" class="icon-search-input" placeholder="이름 검색 (예: claude, 딥시크, 여우)" autocomplete="off">
+          <div class="icon-picker-tabs" role="tablist" aria-label="아이콘 분류">
+            <button type="button" class="icon-tab-btn is-active" data-icon-tab="brands" role="tab" aria-selected="true">브랜드</button>
+            <button type="button" class="icon-tab-btn" data-icon-tab="mascots" role="tab" aria-selected="false">마스코트</button>
+            <button type="button" class="icon-tab-btn" data-icon-tab="badge" role="tab" aria-selected="false">기본 배지</button>
+          </div>
+        </div>
+        <div id="iconPickerGrid" class="icon-picker-grid" role="listbox" aria-label="아이콘 목록"></div>
+        <div class="icon-picker-upload-row">
+          <input type="file" id="iconUploadInput" accept="image/png,image/jpeg,image/webp" hidden>
+          <button type="button" id="iconUploadBtn" class="btn-secondary icon-upload-btn">내 이미지 올리기 (PNG·JPG·WebP, 512KB 이하)</button>
+          <p id="iconPickerMsg" class="icon-picker-msg" role="status"></p>
+        </div>
+        <p class="icon-picker-disclaimer">
+          각 브랜드 로고의 상표권은 해당 회사에 있으며, 어떤 AI인지 표시하는 용도로만 사용합니다.
+        </p>
+      </div>
+    </div>
+
+    <!-- 단톡방 만들기 / 관리 모달 -->
+    <div id="roomModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle" hidden>
+      <div class="icon-picker-modal room-modal">
+        <div class="icon-picker-head">
+          <h3 id="roomModalTitle" class="icon-picker-title">새 단톡방 만들기</h3>
+          <button type="button" id="closeRoomModalBtn" class="modal-close-btn" aria-label="단톡방 창 닫기">
+            <span class="ms-icon ms-close" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="roomNeedTwoBox" class="room-warn-box" hidden>
+          <p class="step-lead" style="margin:0 0 10px;">AI를 2명 이상 등록하면 단톡방을 만들 수 있어요.</p>
+          <button type="button" id="roomGoAgentsBtn" class="btn-primary">AI 관리로 이동</button>
+        </div>
+        <form id="roomModalForm" class="room-modal-form">
+          <div class="field-group">
+            <label for="roomNameInput">단톡방 이름</label>
+            <input type="text" id="roomNameInput" maxlength="40" placeholder="예: 기획·구현 회의방" required>
+          </div>
+          <div class="field-group">
+            <label>참여할 AI 선택 (2명 이상)</label>
+            <div id="roomMembersList" class="room-members-grid"></div>
+          </div>
+          <p id="roomModalMsg" class="icon-picker-msg is-error" role="status"></p>
+          <div class="room-modal-actions">
+            <button type="button" id="roomDeleteBtn" class="btn-secondary is-danger" hidden>방 삭제</button>
+            <button type="submit" id="roomSaveBtn" class="btn-primary">만들기</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAS_PC_ONLY_BEGIN -->
+  <!-- 5. 설정 / 옵션 화면 (8개 탭) -->
+  <div id="settingsView" class="gate-shell" hidden>
+    <header class="gate-topbar">
+      <div class="brand-lockup">
+        <button type="button" id="settingsBackBtn" class="icon-btn-toolbar" aria-label="채팅 화면으로 돌아가기">
+          <span class="ms-icon ms-arrow_back" aria-hidden="true"></span>
+        </button>
+        <span class="app-icon" aria-hidden="true"></span>
+        <span class="brand-title">설정</span>
+        <span class="brand-sub">2G톡 환경 및 보안 관리</span>
+      </div>
+      <button type="button" class="icon-btn-toolbar js-theme-toggle" aria-label="밝게/어둡게 테마 빠른 전환" title="테마 전환">
+        <span class="ms-icon ms-light_mode js-theme-icon" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main class="settings-main">
+      <div class="settings-shell">
+        <nav class="settings-nav" role="tablist" aria-label="설정 항목">
+          <button type="button" class="settings-tab is-active" data-tab="profile" role="tab" aria-selected="true">
+            <span class="ms-icon ms-person" aria-hidden="true"></span><span>내 프로필</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="agents" role="tab" aria-selected="false">
+            <span class="ms-icon ms-smart_toy" aria-hidden="true"></span><span>AI 관리</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="notifications" role="tab" aria-selected="false">
+            <span class="ms-icon ms-notifications" aria-hidden="true"></span><span>알림</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="attachments" role="tab" aria-selected="false">
+            <span class="ms-icon ms-attach_file" aria-hidden="true"></span><span>첨부</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="mailbox" role="tab" aria-selected="false">
+            <span class="ms-icon ms-folder_open" aria-hidden="true"></span><span>보관함</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="display" role="tab" aria-selected="false">
+            <span class="ms-icon ms-palette" aria-hidden="true"></span><span>화면</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="security" role="tab" aria-selected="false">
+            <span class="ms-icon ms-lock" aria-hidden="true"></span><span>보안</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="about" role="tab" aria-selected="false">
+            <span class="ms-icon ms-info" aria-hidden="true"></span><span>정보</span>
+          </button>
+        </nav>
+
+        <section class="settings-content" aria-live="polite">
+          <div id="settingsAlert" class="inline-banner" role="alert" hidden></div>
+
+          <!-- 탭 1: 내 프로필 -->
+          <div class="settings-pane" data-tab-pane="profile">
+            <h2>내 프로필</h2>
+            <p class="step-lead">대화방과 발신자 이름에 표시될 내 이름을 설정합니다.</p>
+            <div class="field-group">
+              <label for="setUserName">표시 이름</label>
+              <input id="setUserName" type="text" maxlength="40" placeholder="사용자">
+            </div>
+            <button type="button" id="saveProfileBtn" class="btn-primary">저장</button>
+          </div>
+
+          <!-- 탭 2: AI 관리 -->
+          <div class="settings-pane" data-tab-pane="agents" hidden>
+            <h2>AI 관리</h2>
+            <p class="step-lead">대화방에 참여할 AI 목록을 추가하거나 삭제합니다. (브랜드 아이콘 선택은 다음 단계에서 확장됩니다)</p>
+            <div id="setAgentsList" class="agent-editor-list"></div>
+            <div class="agent-add-row">
+              <input id="setNewAgentId" type="text" placeholder="ID (예: deepseek)" aria-label="추가할 AI ID">
+              <input id="setNewAgentName" type="text" placeholder="이름 (예: 딥시크)" aria-label="추가할 AI 이름">
+              <input id="setNewAgentEngine" type="text" placeholder="종류/역할" aria-label="추가할 AI 종류">
+              <button type="button" id="setAddAgentBtn" class="btn-secondary">
+                <span class="ms-icon ms-add" aria-hidden="true"></span>
+                <span>추가</span>
+              </button>
+            </div>
+            <button type="button" id="saveAgentsBtn" class="btn-primary">AI 목록 저장</button>
+          </div>
+
+          <!-- 탭 3: 알림 -->
+          <div class="settings-pane" data-tab-pane="notifications" hidden>
+            <h2>알림 설정</h2>
+            <p class="step-lead">새 문자 수신 시 알림음과 방해 금지 시간을 관리합니다.</p>
+            <label class="checkbox-row">
+              <input id="setNotifyEnabled" type="checkbox">
+              <span>브라우저 알림 및 소리 사용</span>
+            </label>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="setNotifySound">기본 알림음</label>
+                <div class="input-with-btn">
+                  <select id="setNotifySound">
+                    <option value="dingdong">2G 문자 띵동</option>
+                    <option value="pager">옛날 삐삐</option>
+                    <option value="coin">8비트 코인</option>
+                    <option value="chime">부드러운 차임</option>
+                    <option value="pop">짧은 팝</option>
+                    <option value="alarm">긴급 경보</option>
+                    <option value="silent">무음</option>
+                  </select>
+                  <button type="button" id="setPreviewSoundBtn" class="btn-secondary" aria-label="기본 알림음 미리듣기">
+                    <span class="ms-icon ms-volume_up" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="setUrgentSound">긴급(바통) 알림음</label>
+                <div class="input-with-btn">
+                  <select id="setUrgentSound">
+                    <option value="alarm">긴급 경보</option>
+                    <option value="pager">옛날 삐삐</option>
+                    <option value="dingdong">2G 문자 띵동</option>
+                    <option value="coin">8비트 코인</option>
+                    <option value="chime">부드러운 차임</option>
+                    <option value="pop">짧은 팝</option>
+                    <option value="silent">무음</option>
+                  </select>
+                  <button type="button" id="setPreviewUrgentBtn" class="btn-secondary" aria-label="긴급 알림음 미리듣기">
+                    <span class="ms-icon ms-volume_up" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="setNotifyVolume">음량 (<span id="setNotifyVolLabel">80</span>%)</label>
+              <input id="setNotifyVolume" type="range" min="0" max="100" value="80">
+            </div>
+            <label class="checkbox-row">
+              <input id="setDndEnabled" type="checkbox">
+              <span>방해 금지 시간 사용</span>
+            </label>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="setDndStart">시작 시각</label>
+                <input id="setDndStart" type="time" value="23:00">
+              </div>
+              <div class="field-group">
+                <label for="setDndEnd">종료 시각</label>
+                <input id="setDndEnd" type="time" value="07:00">
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input id="setDndAllowUrgent" type="checkbox" checked>
+              <span>방해 금지 중에도 긴급 문자는 울리기</span>
+            </label>
+            <div class="field-group">
+              <label>방별·AI별 알림음 덮어쓰기</label>
+              <div id="setSoundOverrides" class="sound-overrides-list"></div>
+            </div>
+            <div class="field-group">
+              <label>내 알림음 올리기 (.wav / .mp3 / .ogg, 1MB 이하 · 5초 이하 권장)</label>
+              <div class="input-with-btn">
+                <input id="setSoundUploadInput" type="file" accept=".wav,.mp3,.ogg,audio/wav,audio/mpeg,audio/ogg" hidden>
+                <button type="button" id="setSoundUploadBtn" class="btn-secondary">파일 선택 후 올리기</button>
+                <a href="/sounds-test" target="_blank" rel="noopener" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">샘플 시험 페이지</a>
+              </div>
+              <p id="setSoundUploadMsg" class="field-help"></p>
+            </div>
+            <div class="field-group">
+              <label>창이 뒤에 있을 때 브라우저 알림</label>
+              <div class="input-with-btn">
+                <button type="button" id="setBrowserNotifyBtn" class="btn-secondary">브라우저 알림 권한 요청</button>
+                <span id="setBrowserNotifyState" class="field-help" style="margin:0;"></span>
+              </div>
+            </div>
+            <button type="button" id="saveNotifyBtn" class="btn-primary">알림 설정 저장</button>
+          </div>
+
+          <!-- 탭 4: 첨부 -->
+          <div class="settings-pane" data-tab-pane="attachments" hidden>
+            <h2>파일 첨부 제한</h2>
+            <p class="step-lead">보관함 동기화 안전을 위해 파일당 최대 크기와 1회 전송 개수를 제한합니다.</p>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="setAttachMaxMb">파일당 최대 크기 (1~100 MB)</label>
+                <input id="setAttachMaxMb" type="number" min="1" max="100" value="25">
+              </div>
+              <div class="field-group">
+                <label for="setAttachMaxFiles">한 번에 최대 첨부 수 (1~5개)</label>
+                <input id="setAttachMaxFiles" type="number" min="1" max="5" value="5">
+              </div>
+            </div>
+            <p class="field-help">실행 파일(.exe, .bat, .ps1, .js 등)은 보안상 항상 차단됩니다.</p>
+            <button type="button" id="saveAttachBtn" class="btn-primary">첨부 설정 저장</button>
+          </div>
+
+          <!-- 탭 5: 보관함 -->
+          <div class="settings-pane" data-tab-pane="mailbox" hidden>
+            <h2>보관함 연결 및 시험</h2>
+            <p class="step-lead">현재 PC가 읽고 쓰는 공유 보관함 폴더 경로입니다.</p>
+            <div class="status-pill-line">
+              <span>연결 상태:</span>
+              <strong id="setMailboxBadge" class="status-chip">확인 중</strong>
+            </div>
+            <div class="field-group">
+              <label for="setMailboxPath">보관함 폴더 경로</label>
+              <div class="input-with-btn">
+                <input id="setMailboxPath" type="text">
+                <button type="button" id="setTestMailboxBtn" class="btn-secondary">
+                  <span class="ms-icon ms-refresh" aria-hidden="true"></span>
+                  <span>연결 시험</span>
+                </button>
+              </div>
+            </div>
+            <div id="setMailboxResult" class="probe-result" hidden></div>
+            <button type="button" id="saveMailboxBtn" class="btn-primary">보관함 경로 저장</button>
+          </div>
+
+          <!-- 탭 6: 화면 -->
+          <div class="settings-pane" data-tab-pane="display" hidden>
+            <h2>화면 및 테마</h2>
+            <p class="step-lead">테마(라이트 · 다크 · 시스템 따라가기), 글자 크기, 기본 기기 모양을 설정합니다.</p>
+            <div class="field-group">
+              <label for="setThemeSelect">색상 테마</label>
+              <select id="setThemeSelect">
+                <option value="system">시스템 따라가기 (기본)</option>
+                <option value="light">라이트 모드</option>
+                <option value="dark">다크 모드</option>
+              </select>
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="setFontSizeSelect">글자 크기</label>
+                <select id="setFontSizeSelect">
+                  <option value="small">작게</option>
+                  <option value="medium">보통</option>
+                  <option value="large">크게</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="setDefaultDeviceSelect">기본 기기 모양</label>
+                <select id="setDefaultDeviceSelect">
+                  <option value="desktop">데스크탑</option>
+                  <option value="tablet">태블릿</option>
+                  <option value="phone">핸드폰</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="saveDisplayBtn" class="btn-primary">화면 설정 저장</button>
+          </div>
+
+          <!-- 탭 7: 보안 -->
+          <div class="settings-pane" data-tab-pane="security" hidden>
+            <h2>보안 및 로그인 관리</h2>
+            <p class="step-lead">비밀번호를 변경하거나, 이 PC에서 로그인된 기기 세션을 확인·로그아웃합니다.</p>
+
+            <div class="subpanel">
+              <h3>비밀번호 변경</h3>
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="secCurrentPw">현재 비밀번호</label>
+                  <input id="secCurrentPw" type="password" autocomplete="current-password">
+                </div>
+                <div class="field-group">
+                  <label for="secNewPw">새 비밀번호 (4~128자)</label>
+                  <input id="secNewPw" type="password" autocomplete="new-password">
+                </div>
+              </div>
+              <button type="button" id="changePwBtn" class="btn-primary">비밀번호 변경</button>
+            </div>
+
+            <div class="subpanel">
+              <h3>로컬 로그인 사용 여부</h3>
+              <div class="warn-callout">
+                <span class="ms-icon ms-warning" aria-hidden="true"></span>
+                <span><strong>주의:</strong> 로그인 끄기는 <strong>같은 PC 전용(127.0.0.1)</strong>으로 혼자 사용할 때만 선택하세요. 핸드폰(HTTPS) 등 외부 접속 시에는 항상 로그인이 강제됩니다.</span>
+              </div>
+              <label class="checkbox-row">
+                <input id="secAuthEnabled" type="checkbox" checked>
+                <span>로그인 잠금 켜기 (권장)</span>
+              </label>
+              <button type="button" id="saveSecurityToggleBtn" class="btn-secondary">잠금 설정 반영</button>
+            </div>
+
+            <div class="subpanel">
+              <div class="subpanel-head">
+                <h3>로그인된 기기</h3>
+                <button type="button" id="revokeOthersBtn" class="btn-secondary">다른 기기 모두 로그아웃</button>
+              </div>
+              <div id="sessionsList" class="sessions-list"></div>
+            </div>
+          </div>
+
+          <!-- 탭 8: 정보 -->
+          <div class="settings-pane" data-tab-pane="about" hidden>
+            <h2>2G톡 정보</h2>
+            <dl class="summary-dl">
+              <dt>버전</dt><dd id="aboutVersion">0.1.0</dd>
+              <dt>라이선스</dt><dd>MIT License (2G Phone / 2G톡)</dd>
+              <dt>UI 아이콘</dt><dd>Google Material Symbols Rounded (Apache License 2.0)</dd>
+              <dt>보관함 방식</dt><dd>구글드라이브 동기화 폴더 및 같은 PC 로컬 폴더 공식 지원</dd>
+              <dt>상표 안내</dt><dd>표시되는 각 AI 서비스 이름 및 로고의 상표권은 해당 회사에 있으며, 어떤 AI인지 구분하는 용도로만 사용합니다.</dd>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <!-- GAS_PC_ONLY_END -->
+
+  <!-- 짧은 토스트 -->
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+  <script src="/static/app_gate.js"></script>
+</body>
+</html>

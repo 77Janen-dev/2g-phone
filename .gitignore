@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.2g-phone/
+*.2gphone-bak-*
+_개발현황.md

@@ -1,0 +1,68 @@
+{
+  "sounds": [
+    {
+      "id": "tugitok",
+      "name": "투-지-톡 멜로디",
+      "desc": "투-지-톡 리듬의 3음 시그니처 멜로디",
+      "file": "tugitok.wav",
+      "duration_s": 0.56,
+      "size_bytes": 24740
+    },
+    {
+      "id": "dingdong",
+      "name": "2G 문자 띵동",
+      "desc": "맑은 2음 기본 문자 알림",
+      "file": "dingdong.wav",
+      "duration_s": 0.65,
+      "size_bytes": 28708
+    },
+    {
+      "id": "pager",
+      "name": "옛날 삐삐",
+      "desc": "경쾌한 3단 삐삐삐 알림",
+      "file": "pager.wav",
+      "duration_s": 0.72,
+      "size_bytes": 31796
+    },
+    {
+      "id": "coin",
+      "name": "8비트 코인",
+      "desc": "레트로 게임 코인 효과음",
+      "file": "coin.wav",
+      "duration_s": 0.42,
+      "size_bytes": 18566
+    },
+    {
+      "id": "chime",
+      "name": "부드러운 차임",
+      "desc": "은은한 3화음 차임벨",
+      "file": "chime.wav",
+      "duration_s": 0.85,
+      "size_bytes": 37528
+    },
+    {
+      "id": "pop",
+      "name": "짧은 팝",
+      "desc": "가볍고 짧은 물방울 팝",
+      "file": "pop.wav",
+      "duration_s": 0.14,
+      "size_bytes": 6218
+    },
+    {
+      "id": "alarm",
+      "name": "긴급 경보",
+      "desc": "중요·긴급 메시지용 3회 경보",
+      "file": "alarm.wav",
+      "duration_s": 1.15,
+      "size_bytes": 50758
+    },
+    {
+      "id": "silent",
+      "name": "무음",
+      "desc": "소리 없이 배너만 표시",
+      "file": "silent.wav",
+      "duration_s": 0.1,
+      "size_bytes": 4454
+    }
+  ]
+}

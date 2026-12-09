@@ -1,0 +1,44 @@
+{
+  "sounds": [
+    {
+      "id": "Doink",
+      "name": "Doink",
+      "desc": "가볍고 통통 튀는 순정 알림음",
+      "file": "Doink.ogg",
+      "size_bytes": 8911,
+      "license": "Apache-2.0 (AOSP)"
+    },
+    {
+      "id": "Drip",
+      "name": "Drip",
+      "desc": "물방울 떨어지는 순정 알림음",
+      "file": "Drip.ogg",
+      "size_bytes": 13244,
+      "license": "Apache-2.0 (AOSP)"
+    },
+    {
+      "id": "Cricket",
+      "name": "Cricket",
+      "desc": "짧은 귀뚜라미 순정 알림음",
+      "file": "Cricket.ogg",
+      "size_bytes": 10936,
+      "license": "Apache-2.0 (AOSP)"
+    },
+    {
+      "id": "F1_New_SMS",
+      "name": "F1_New_SMS",
+      "desc": "초기 안드로이드 순정 SMS 알림음",
+      "file": "F1_New_SMS.ogg",
+      "size_bytes": 11941,
+      "license": "Apache-2.0 (AOSP)"
+    },
+    {
+      "id": "Beat_Box_Android",
+      "name": "Beat_Box_Android",
+      "desc": "비트박스 스타일 순정 알림음",
+      "file": "Beat_Box_Android.ogg",
+      "size_bytes": 34601,
+      "license": "Apache-2.0 (AOSP)"
+    }
+  ]
+}
