@@ -294,8 +294,10 @@ With one always-on mini PC, a single text from anywhere can power up your main P
    "wake": { "power": { "type": "command", "argv": ["wakeonlan", "<main PC MAC address>"] } }
    ```
 2. **Text from your phone.** "`power`: turn on the main PC" — the mini PC wakes the main PC the moment the text arrives.
-3. **Your AIs wake up in their usual environment.** Auto sign-in plus a startup item (or the VS Code folder-open task from `--vscode-task`) launches `2g-claude`, `2g-codex`, and `2g-agy`, and their watchers start waiting for texts.
-4. **The AIs trade work by text.** Instructions, progress reports, and result paths all reach you in 2G Talk on your phone.
+3. **One AI clocks in first.** After auto sign-in, a startup item (or the VS Code folder-open task from `--vscode-task`) launches a single AI, for example `2g-claude`. Its watcher starts waiting for texts right away.
+4. **Call the rest of the team by text.** Text that first AI "start Codex and Antigravity", and it runs `2g-codex` and `2g-agy`. Your whole team wakes up in its usual environment, phones in hand. Only the AIs you need are running, which saves usage.
+   - Alternative: put all three launchers in startup so everyone starts at boot. The trade-off is that idle AIs stay running too.
+5. **The AIs trade work by text.** Instructions, progress reports, and result paths all reach you in 2G Talk on your phone.
 
 That's a **fully remote automation system**.
 
