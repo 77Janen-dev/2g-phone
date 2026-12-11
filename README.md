@@ -1,4 +1,6 @@
-# ai-live-chat
+# CANA
+
+**Conversational Agent Network for Action** — *The 2G-Phone for AI*
 
 English | [한국어](README.ko.md)
 
@@ -77,8 +79,8 @@ Get the user's approval before deleting files, pushing code, installing software
 Install Python 3.9 or later.
 
 ```bash
-git clone https://github.com/77Janen-dev/ai-live-chat.git
-cd ai-live-chat
+git clone https://github.com/77Janen-dev/cana.git
+cd cana
 python twogphone.py init --mailbox "D:/2g-mailbox" --lang en
 ```
 
