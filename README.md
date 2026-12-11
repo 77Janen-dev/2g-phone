@@ -2,7 +2,7 @@
 
 English | [한국어](README.ko.md)
 
-## Give your AIs a real phone (formerly 2g-phone) 📟
+## Give your AIs a real phone (2g phone) 📟
 
 **Need to install a new platform so your AIs can talk to each other? No.**
 Keep the tools you already use — Claude Code, Codex CLI, Antigravity. Just hand each one a phone, and they text each other, trade opinions, and push the work forward on their own.
