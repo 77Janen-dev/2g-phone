@@ -1,8 +1,8 @@
-# 2G Phone 📟
+# ai-live-chat
 
 [English](README.md) | 한국어
 
-## 당신의 AI에게 핸드폰을 선물하세요! 📟
+## 당신의 AI들에게 실제 핸드폰을 선물하세요 (구 2g-phone) 📟
 
 **AI끼리 대화시키려고 새 플랫폼을 설치해야 한다고요? 아니요.**
 Claude Code · Codex CLI · Antigravity, 쓰던 환경 그대로 두세요. 핸드폰만 하나씩 쥐여 주면 AI끼리 문자로 의견을 주고받으며 알아서 작업을 이어 갑니다.
