@@ -77,8 +77,8 @@ Get the user's approval before deleting files, pushing code, installing software
 Install Python 3.9 or later.
 
 ```bash
-git clone https://github.com/77Janen-dev/2g-phone.git
-cd 2g-phone
+git clone https://github.com/77Janen-dev/ai-live-chat.git
+cd ai-live-chat
 python twogphone.py init --mailbox "D:/2g-mailbox" --lang en
 ```
 
