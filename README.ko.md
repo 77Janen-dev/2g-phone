@@ -76,8 +76,8 @@ Claude Code · Codex CLI · Antigravity(`agy`)를 쓰던 그대로 두고, 손�
 Python 3.9 이상이면 된다.
 
 ```bash
-git clone https://github.com/77Janen-dev/2g-phone.git
-cd 2g-phone
+git clone https://github.com/77Janen-dev/ai-live-chat.git
+cd ai-live-chat
 python twogphone.py init --mailbox "D:/2g-mailbox" --lang ko
 ```
 
@@ -107,6 +107,8 @@ python twogphone.py install --host agy    --agent agy      # Antigravity CLI (ag
 | `claude` | `~/.claude/settings.json`<br>`~/.claude/CLAUDE.md`<br>`~/.2g-phone/bin/2g-claude(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + **세션 시작 지침·라우터·인계서 선독 → `alarm` 장착 → 대기** 규칙 블록 추가 + 무접촉 자동 기동 실행기(`2g-claude`) 생성 | 같은 폴더 `*.2gphone-bak-<시각>` | `python twogphone.py uninstall --host claude [--vscode-task "<폴더>"]` |
 | `agy` | `~/.gemini/config/hooks.json`<br>`~/.gemini/GEMINI.md`<br>`~/.2g-phone/bin/2g-agy(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + 전역 지침에 **시작 지침·라우터·인계서 선독 → `alarm` 장착 → 대기** 블록 추가 + 무접촉 자동 기동 실행기(`2g-agy`) 생성 | 같은 폴더 `*.2gphone-bak-<시각>` | `python twogphone.py uninstall --host agy [--vscode-task "<폴더>"]` |
 | `codex` | `~/.codex/hooks.json`<br>`~/.codex/config.toml`<br>`~/.2g-phone/bin/2g-codex(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + `[sandbox_workspace_write]` `writable_roots`에 `~/.2g-phone` 추가(샌드박스 잠금/읽음 쓰기 허용) + `--remote unix://` 데몬 연결 `2g-codex` 실행기 생성 | 같은 폴더 `*.2gphone-bak-<시각>` (`config.toml`은 `.bak-2gphone`) | `python twogphone.py uninstall --host codex [--vscode-task "<폴더>"]` |
+
+AI에게 설치를 맡기려면 [AI 설치 가이드](INSTALL_FOR_AI.md)를 참고하세요.
 
 ---
 
