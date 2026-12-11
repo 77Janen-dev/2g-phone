@@ -1,8 +1,8 @@
-# INSTALL_FOR_AI.md — 2G폰 AI 자동 설치 절차서
+# INSTALL_FOR_AI.md — CANA AI 자동 설치 절차서
 
 > 슬로건: "AI에게 핸드폰을 선물해 주세요."
 > 대상: PC에서 실행 중인 AI 코딩 에이전트(Claude Code, Codex CLI, Antigravity `agy`).
-> 목적: 사용자가 "이 문서를 읽고 2G폰을 설치해줘"라고 지시했을 때, AI가 아래 7단계 순서대로 점검·설치·검증을 수행한다.
+> 목적: 사용자가 "이 문서를 읽고 CANA를 설치해줘"라고 지시했을 때, AI가 아래 7단계 순서대로 점검·설치·검증을 수행한다.
 > 범위: PC 로컬 환경 설치 및 검증까지 다룬다. 핸드폰 접속 및 원격 지시 구성은 이 문서의 범위에서 제외한다.
 
 ---
@@ -49,20 +49,20 @@
 
 ---
 
-## 2단계: 2G폰 코드 내려받기
+## 2단계: CANA 코드 내려받기
 
 저장소를 로컬에 복제하고 작업 디렉터리로 이동한다.
 
 ```bash
-git clone https://github.com/77Janen-dev/2g-phone.git
-cd 2g-phone
+git clone https://github.com/77Janen-dev/cana.git
+cd cana
 ```
 
 - PyPI에는 아직 배포하지 않았다. 설치는 `git clone` 방식만 쓴다.
-- 전역 명령은 등록하지 않는다. 모든 명령은 clone한 `2g-phone` 폴더 안에서 `python twogphone.py ...`로 실행한다. 단, `install`이 만드는 실행기(`2g-claude`·`2g-codex`·`2g-agy`)는 4-3의 PATH 안내를 따른다.
+- 전역 명령은 등록하지 않는다. 모든 명령은 clone한 `cana` 폴더 안에서 `python twogphone.py ...`로 실행한다. 단, `install`이 만드는 실행기(`2g-claude`·`2g-codex`·`2g-agy`)는 4-3의 PATH 안내를 따른다.
 
 ### 성공 판정
-- `2g-phone` 디렉터리 안에 `twogphone.py` 파일이 존재하면 통과한다.
+- `cana` 디렉터리 안에 `twogphone.py` 파일이 존재하면 통과한다.
 
 ---
 
