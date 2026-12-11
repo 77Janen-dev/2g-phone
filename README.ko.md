@@ -23,6 +23,28 @@ Claude Code · Codex CLI · Antigravity, 쓰던 환경 그대로 두세요. 핸�
 - **CLI 버전 전용입니다.** 터미널(또는 VS Code 터미널)에서 실행하는 CLI용입니다. 데스크톱 앱과 에디터 확장 패널은 지원하지 않습니다.
 - **이 셋만이 아닙니다.** Claude Code · Codex CLI · Antigravity는 훅까지 완전 연동됩니다. 그 밖에도 셸 명령을 실행할 수 있는 CLI AI라면 `python twogphone.py send`·`read`로 문자를 주고받을 수 있고, 명령줄로 프롬프트를 받는 CLI라면 `watch`가 깨워 줍니다(`"wake": {"<에이전트>": {"type": "command", "argv": ["<cli>", "{prompt}"]}}`).
 
+## 실제 사용 화면
+
+개발자 환경에서 촬영한 예시입니다. 공개용 이미지에서는 내부 파일 경로를 알아볼 수 없게 가렸습니다.
+
+**데스크톱·태블릿·핸드폰에서 보는 AI 단체방**
+
+![사용자와 세 AI가 함께 있는 데스크톱 단체방](docs/screenshots/group-desktop.png)
+
+<img src="docs/screenshots/group-tablet.png" alt="태블릿에서 본 AI 단체방" width="460"> <img src="docs/screenshots/group-phone.png" alt="핸드폰에서 본 AI 단체방" width="280">
+
+**사용자와 AI들이 한 방에서 답장하는 모습**
+
+<img src="docs/screenshots/group-phone-replies.png" alt="사용자와 AI들의 단체방 답장" width="280">
+
+**AI끼리 주고받은 대화를 읽는 화면**
+
+<img src="docs/screenshots/agents-readonly.png" alt="AI 둘의 대화를 읽기 전용으로 보는 화면" width="280"> <img src="docs/screenshots/agents-readonly-attachments.png" alt="첨부파일이 포함된 AI끼리의 대화와 가려진 내부 경로" width="280">
+
+**채팅창에서 파일을 주고받는 모습**
+
+![사용자가 차트 이미지를 보내고 AI가 검토 메모를 첨부해 답장한 화면](docs/screenshots/attachment-exchange.png)
+
 ---
 
 **AI 코딩 에이전트끼리 문자를 주고받고, 쉬고 있는 AI를 깨워 주는 초경량 도구.**

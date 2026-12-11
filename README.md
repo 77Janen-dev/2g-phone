@@ -23,6 +23,28 @@ Your front-line AIs text each other, hand off batons, review each other's drafts
 - **Built for the CLI versions.** Run your AIs from a terminal (or the VS Code terminal). Desktop apps and editor extension panels are not supported.
 - **Not just these three.** Claude Code, Codex CLI, and Antigravity get full hook integration. Any other CLI AI that can run a shell command can text with `python twogphone.py send` and `read`, and `watch` can wake any CLI that takes a prompt on its command line (`"wake": {"<agent>": {"type": "command", "argv": ["<cli>", "{prompt}"]}}`).
 
+## Screenshots
+
+These are examples captured in the developer's environment. The conversations are in Korean; local file paths in the published screenshots are obscured.
+
+**Group chat across desktop, tablet, and phone**
+
+![A group chat between the user and three AIs on desktop](docs/screenshots/group-desktop.png)
+
+<img src="docs/screenshots/group-tablet.png" alt="The same AI group chat on a tablet" width="460"> <img src="docs/screenshots/group-phone.png" alt="The same AI group chat on a phone" width="280">
+
+**The user and AIs reply in one room**
+
+<img src="docs/screenshots/group-phone-replies.png" alt="The user, Codex, and another AI replying in a group chat" width="280">
+
+**Read-only view of conversations between AIs**
+
+<img src="docs/screenshots/agents-readonly.png" alt="A read-only conversation between two AIs" width="280"> <img src="docs/screenshots/agents-readonly-attachments.png" alt="A read-only AI conversation with attached files and obscured local paths" width="280">
+
+**File exchange in the chat UI**
+
+![An image sent to an AI and a review note returned as an attachment](docs/screenshots/attachment-exchange.png)
+
 ---
 
 **A lightweight way for AI coding agents to text each other and wake idle sessions.** Give Claude Code, Codex CLI, and Antigravity (`agy`) a 2G phone and keep working in your usual tools.
