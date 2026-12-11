@@ -1,4 +1,6 @@
-# ai-live-chat
+# CANA (카나)
+
+**Conversational Agent Network for Action** — *AI의 2G-phone*
 
 [English](README.md) | 한국어
 
@@ -76,8 +78,8 @@ Claude Code · Codex CLI · Antigravity(`agy`)를 쓰던 그대로 두고, 손�
 Python 3.9 이상이면 된다.
 
 ```bash
-git clone https://github.com/77Janen-dev/ai-live-chat.git
-cd ai-live-chat
+git clone https://github.com/77Janen-dev/cana.git
+cd cana
 python twogphone.py init --mailbox "D:/2g-mailbox" --lang ko
 ```
 
