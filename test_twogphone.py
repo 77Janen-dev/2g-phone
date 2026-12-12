@@ -11,6 +11,21 @@ from unittest.mock import patch
 os.environ["TWOG_FORCE_HOOK"] = "1"  # tests run under `python -m unittest`, not a background agent
 import twogphone as g
 
+_DESKTOP_TMP = None
+
+
+def setUpModule():
+    # keep every install test away from the real Desktop (the CANA shortcut is written there on Windows)
+    global _DESKTOP_TMP
+    _DESKTOP_TMP = tempfile.TemporaryDirectory()
+    os.environ["TWOGPHONE_DESKTOP_DIR"] = _DESKTOP_TMP.name
+
+
+def tearDownModule():
+    os.environ.pop("TWOGPHONE_DESKTOP_DIR", None)
+    if _DESKTOP_TMP is not None:
+        _DESKTOP_TMP.cleanup()
+
 
 def make_cfg(tmp, mailbox=None, machine="home", **extra):
     state = Path(tmp) / f"state-{machine}"
@@ -741,7 +756,7 @@ class AlarmAndHostSplitTest(unittest.TestCase):
         self.assertIn("와이파이", buf1.getvalue())
         self.assertFalse((Path(local_cfg["_state"]) / "mobile_bundle").exists())
 
-        # 2) Drive mailbox builds isolated bundle <= 300KB, selects only config agents + default/1 chosen sound
+        # 2) Drive mailbox builds isolated bundle <= 350KB, selects only config agents + default/1 chosen sound
         drive_mb = Path(self.tmp) / "Google Drive" / "My Drive" / "2g-box"
         drive_mb.mkdir(parents=True)
         drv_state = Path(self.tmp) / "drv_state"
@@ -777,7 +792,7 @@ class AlarmAndHostSplitTest(unittest.TestCase):
         code_gs = (bdir / "Code.gs").read_text(encoding="utf-8")
         manifest = json.loads((bdir / "appsscript.json").read_text(encoding="utf-8"))
 
-        self.assertLessEqual((bdir / "Index.html").stat().st_size, 300 * 1024)
+        self.assertLessEqual((bdir / "Index.html").stat().st_size, 350 * 1024)
         self.assertNotIn("drive-secret-xyz", idx_html)
         self.assertNotIn(mkey1, idx_html)
         self.assertNotIn("drive-secret-xyz", code_gs)
@@ -1138,3 +1153,142 @@ console.log('GAS_VM_OK');
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DesktopShortcutTest(unittest.TestCase):
+    """CANA.lnk is created after a successful install; the .lnk writer itself is faked (no PowerShell)."""
+
+    def setUp(self):
+        import types
+        self.types = types
+        self.tmp = tempfile.mkdtemp()
+        self.desktop = Path(self.tmp) / "바탕 화면"
+        self.desktop.mkdir()
+        env = patch.dict(os.environ, {"TWOGPHONE_DESKTOP_DIR": str(self.desktop), "CODEX_HOME": str(Path(self.tmp) / "codex")})
+        env.start()
+        self.addCleanup(env.stop)
+        self.cfg = make_cfg(self.tmp)
+        self.writes = []
+        patches = [
+            patch.object(g, "_is_windows", return_value=True),
+            patch.object(g, "_write_lnk", side_effect=self._fake_write),
+            patch.object(g, "_read_lnk", side_effect=self._fake_read),
+        ]
+        for pt in patches:
+            pt.start()
+            self.addCleanup(pt.stop)
+
+    def _fake_write(self, plan):
+        self.writes.append(plan)
+        Path(plan["path"]).write_text(json.dumps({"target": plan["target"], "arguments": plan["arguments"],
+                                                  "description": plan["description"]}), encoding="utf-8")
+        return True
+
+    def _fake_read(self, path):
+        try:
+            return json.loads(Path(path).read_text(encoding="utf-8"))
+        except ValueError:
+            return None
+
+    def _install(self, dry_run=False, remove=False):
+        args = self.types.SimpleNamespace(host="codex", agent="codex", vscode_task="", dry_run=dry_run)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+            rc = g.cmd_install(self.cfg, args, remove=remove)
+        return rc, buf.getvalue()
+
+    @property
+    def lnk(self):
+        return self.desktop / g.SHORTCUT_NAME
+
+    def test_install_creates_shortcut_with_app_mode(self):
+        rc, out = self._install()
+        self.assertEqual(rc, 0)
+        self.assertTrue(self.lnk.is_file())
+        self.assertIn("chat --app", self.writes[-1]["arguments"])
+        self.assertTrue(self.writes[-1]["icon"].endswith("cana.ico"))
+        self.assertTrue(Path(self.writes[-1]["icon"]).is_file())
+        self.assertIn("created", out)
+
+    def test_duplicate_install_updates_single_shortcut(self):
+        self._install()
+        rc, out = self._install()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(self.writes), 2)
+        self.assertEqual([p.name for p in self.desktop.iterdir()], [g.SHORTCUT_NAME])
+        self.assertIn("updated", out)
+
+    def test_dry_run_prints_plan_and_writes_nothing(self):
+        rc, out = self._install(dry_run=True)
+        self.assertEqual(rc, 0)
+        self.assertFalse(self.lnk.exists())
+        self.assertEqual(self.writes, [])
+        self.assertIn("Desktop shortcut (planned)", out)
+        self.assertIn("chat --app", out)
+
+    def test_uninstall_keeps_shared_shortcut(self):
+        self._install()
+        rc, _ = self._install(remove=True)
+        self.assertEqual(rc, 0)
+        self.assertTrue(self.lnk.is_file())
+        self.assertEqual(len(self.writes), 1)
+
+    def test_repair_command_recreates_and_dry_run_writes_nothing(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(g.main(["shortcut", "--dry-run"]), 0)
+        self.assertFalse(self.lnk.exists())
+        self.assertIn("planned", out.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(g.main(["shortcut"]), 0)
+        self.assertTrue(self.lnk.is_file())
+
+    def test_foreign_shortcut_is_left_alone(self):
+        foreign = json.dumps({"target": "C:/Other/cana.exe", "arguments": "", "description": "Other CANA app"})
+        self.lnk.write_text(foreign, encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(g.ensure_desktop_shortcut(), 2)
+        self.assertEqual(self.lnk.read_text(encoding="utf-8"), foreign)
+        self.assertEqual(self.writes, [])
+        self.assertIn("another program", err.getvalue())
+        rc, _ = self._install()  # install itself still succeeds
+        self.assertEqual(rc, 0)
+        self.assertEqual(self.lnk.read_text(encoding="utf-8"), foreign)
+
+    def test_failed_write_reports_repair_command(self):
+        with patch.object(g, "_write_lnk", return_value=False), contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(g.ensure_desktop_shortcut(), 1)
+        self.assertIn("python twogphone.py shortcut", err.getvalue())
+
+    def test_plan_for_source_install_and_frozen_exe(self):
+        script = Path(self.tmp) / "한글 폴더" / "twogphone.py"
+        script.parent.mkdir()
+        script.write_text("", encoding="utf-8")
+        exe = Path(self.tmp) / "Python 3" / "python.exe"
+        exe.parent.mkdir()
+        exe.write_text("", encoding="utf-8")
+        plan = g.shortcut_plan(script_path=script, exe=exe, frozen=False)
+        self.assertEqual(plan["arguments"], f'-X utf8 "{script.resolve()}" chat --app')
+        self.assertEqual(plan["workdir"], str(script.resolve().parent))
+        self.assertEqual(plan["path"], self.desktop / "CANA.lnk")
+        frozen = g.shortcut_plan(exe=Path(self.tmp) / "dist" / "2g-phone.exe", frozen=True)
+        self.assertEqual(frozen["arguments"], "chat --app")
+        self.assertTrue(frozen["target"].endswith("2g-phone.exe"))
+
+    def test_is_our_shortcut(self):
+        self.assertTrue(g._is_our_shortcut({"description": g.SHORTCUT_DESCRIPTION}))
+        self.assertTrue(g._is_our_shortcut({"arguments": '-X utf8 "D:/x/twogphone.py" chat --app', "target": "pythonw.exe"}))
+        self.assertFalse(g._is_our_shortcut({"arguments": "", "target": "C:/Other/cana.exe"}))
+        self.assertFalse(g._is_our_shortcut(None))
+
+    def test_non_windows_skips(self):
+        with patch.object(g, "_is_windows", return_value=False), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(g.ensure_desktop_shortcut(), 0)
+        self.assertFalse(self.lnk.exists())
+        self.assertIn("Windows only", out.getvalue())
+
+    def test_chat_app_flag_reaches_run(self):
+        import twogphone_chat
+        with patch.object(twogphone_chat, "run", return_value=0) as run, patch.object(g, "load_config", return_value=self.cfg):
+            self.assertEqual(g.main(["chat", "--app", "--port", "8899"]), 0)
+        self.assertEqual(run.call_args.args[1], 8899)
+        self.assertTrue(run.call_args.kwargs["app_window"])

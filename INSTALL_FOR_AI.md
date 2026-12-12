@@ -139,6 +139,7 @@ modify ~/.claude/settings.json
 | `agy` | `~/.gemini/config/hooks.json`<br>`~/.gemini/GEMINI.md`<br>`~/.2g-phone/bin/2g-agy(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + 전역 지침에 시작 지침·라우터·인계서 선독 → `alarm` 장착 → 대기 블록 추가 + 무접촉 자동 기동 실행기(`2g-agy`) 생성 | 같은 폴더 `*.2gphone-bak-<시각>` | `python twogphone.py uninstall --host agy [--vscode-task "<폴더>"]` |
 | `codex` | `~/.codex/hooks.json`<br>`~/.codex/config.toml`<br>`~/.2g-phone/bin/2g-codex(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + `[sandbox_workspace_write]` `writable_roots`에 `~/.2g-phone` 추가(샌드박스 잠금/읽음 쓰기 허용) + `--remote unix://` 데몬 연결 `2g-codex` 실행기 생성 | 같은 폴더 `*.2gphone-bak-<시각>` (`config.toml`은 `config.toml.bak-2gphone`) | `python twogphone.py uninstall --host codex [--vscode-task "<폴더>"]` |
 
+- **Windows 바탕화면 바로가기**: `install`이 성공하면 바탕화면에 `CANA.lnk`(콘솔 없이 `chat --app` 실행, CANA 아이콘)를 만들거나 고친다. `--dry-run`에서는 `Desktop shortcut (planned)` 줄로 계획만 보여 준다. 다른 프로그램의 같은 이름 파일은 덮어쓰지 않는다. 사용자에게 이 바로가기도 생긴다는 것을 함께 알린다.
 - 기존 설정·지침은 지우지 않고 2G폰 항목만 병합한다.
 - 사용자 셸 프로필(`.bashrc`, PowerShell 프로필)은 건드리지 않는다.
 
@@ -218,6 +219,8 @@ python -B -m unittest -v test_twogphone
 python twogphone.py chat --open
 ```
    - 기본 주소: `http://127.0.0.1:8796/` (Windows에서 열리지 않으면 `start_chat.bat` 실행).
+   - 독립 앱 창으로 열려면 `python twogphone.py chat --app`을 쓴다. Edge·Chrome이 없으면 기본 브라우저로 연다. 같은 설정의 서버가 이미 돌고 있으면 그 서버를 다시 쓴다.
+   - 바탕화면 `CANA` 바로가기가 없거나 고장 났으면 `python twogphone.py shortcut`(미리 보기는 `--dry-run`)으로 다시 만든다.
 
 ### 성공 판정
 - ① 사용자 → AI 테스트 문자 옆에 `read: <AI이름> <시각>`이 표시되고, ② 그 AI가 보낸 `AI → user` 답장 문자가 `status` 목록에 나타나면 통과.
@@ -284,5 +287,6 @@ python twogphone.py uninstall --host agy
 ```bash
 python twogphone.py uninstall --host <claude|codex|agy> --vscode-task "<작업영역 경로>"
 ```
+- 바탕화면 `CANA.lnk`는 모든 호스트가 함께 쓰므로 `uninstall`해도 지우지 않는다. 필요 없으면 사용자가 직접 지운다.
 - `install` 실행 시 원본 파일 옆에 남긴 백업(`*.2gphone-bak-<시각>`, Codex `config.toml`은 `config.toml.bak-2gphone`)이 같은 폴더에 보존되어 있으므로, 필요 시 백업 파일로 원본을 복원한다.
 

@@ -2169,8 +2169,77 @@ def start_in_watch(cfg):
     return server
 
 
-def run(cfg, port, open_browser, initial_path="/"):
+def _find_app_browser() -> str | None:
+    """Edge or Chrome executable that supports --app=<url>, or None."""
+    import shutil
+    cands: list[Path] = []
+    if os.name == "nt":
+        for env in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
+            base = os.environ.get(env)
+            if base:
+                cands.append(Path(base) / "Microsoft" / "Edge" / "Application" / "msedge.exe")
+                cands.append(Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe")
+    for name in ("msedge", "microsoft-edge", "google-chrome", "chrome", "chromium", "chromium-browser"):
+        found = shutil.which(name)
+        if found:
+            cands.append(Path(found))
+    for cand in cands:
+        try:
+            if cand.is_file():
+                return str(cand)
+        except OSError:
+            continue
+    return None
+
+
+def open_chat_url(url: str, app: bool = False) -> str:
+    """Open the chat page. app=True tries an Edge/Chrome app window first,
+    then falls back to the default browser. Returns "app", "browser" or "none"."""
+    import subprocess
     import webbrowser
+    if app:
+        exe = _find_app_browser()
+        if exe:
+            try:
+                subprocess.Popen(
+                    [exe, f"--app={url}"],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    close_fds=True,
+                )
+                return "app"
+            except OSError:
+                pass
+    try:
+        return "browser" if webbrowser.open(url) else "none"
+    except Exception:
+        return "none"
+
+
+def _ensure_std_streams() -> None:
+    # pythonw (desktop shortcut) starts with sys.stdout/sys.stderr = None; request logging would crash
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name) is None:
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+
+
+def _notify_user(message: str, app: bool = False) -> None:
+    try:
+        print(message, file=sys.stderr)
+    except Exception:
+        pass
+    if app and os.name == "nt":
+        # no console behind a desktop shortcut, so show the guidance in a message box
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, message, "CANA", 0x30)
+        except Exception:
+            pass
+
+
+def run(cfg, port, open_browser, initial_path="/", app_window=False):
+    if app_window:
+        _ensure_std_streams()
+    should_open = bool(open_browser or app_window)
     clean_path = initial_path if str(initial_path or "").startswith("/") else "/"
     try:
         server = TwoGTalkServer(("127.0.0.1", port), cfg)
@@ -2179,18 +2248,22 @@ def run(cfg, port, open_browser, initial_path="/"):
             raise
         same_ok, reason = _probe_existing_chat_server(cfg, port)
         if same_ok:
+            # reuse the chat server that is already running for this config
             url = f"http://127.0.0.1:{int(port)}{clean_path}"
             print(url, flush=True)
-            if open_browser:
-                webbrowser.open(url)
+            if should_open:
+                open_chat_url(url, app=app_window)
             return 0
-        print(f"[2G Talk] Port {port} is already occupied ({reason}); pass --port <N> or set chat_port in config.json.", file=sys.stderr)
+        _notify_user(
+            f"[2G Talk] Port {port} is already occupied ({reason}); pass --port <N> or set chat_port in config.json.",
+            app=app_window,
+        )
         return 1
     with server:
         url = f"http://127.0.0.1:{server.server_port}{clean_path}"
         print(url, flush=True)
-        if open_browser:
-            webbrowser.open(url)
+        if should_open:
+            open_chat_url(url, app=app_window)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

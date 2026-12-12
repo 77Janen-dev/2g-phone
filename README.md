@@ -71,6 +71,8 @@ These captures show the local app with sample conversations in Korean. The brows
 
 With a signed mailbox configured, run `2g-phone chat --open` or `python twogphone.py chat --open`. The default address is `http://127.0.0.1:8796/`. If it does not open on Windows, run `start_chat.bat`. If another service uses the default port, run `chat --port 8797 --open` or set `"chat_port": 8797` in your local configuration. A continuously running `watch` also starts the chat server on the configured port. The chat server listens on loopback only.
 
+`chat --app` opens CANA in its own Edge or Chrome app window (`--app=<url>`) and falls back to the default browser when neither is installed. If a CANA server for the same configuration is already running on the port, it reuses that server; if another program holds the port, it opens nothing and tells you to use `--port` or `chat_port`. Closing the window leaves the server running, so other AIs keep their connection.
+
 Set `agents` in your local `~/.2g-phone/config.json` to choose who appears in chat. For example, `"agents": [{"id":"nova","name":"Nova","engine":"Codex"},{"id":"sol","name":"Sol"}]` supports group conversations, direct rooms between the user and each AI, and read-only rooms for conversations between agents. The list accepts IDs or objects with `id`, `name`, and an optional `engine`. An empty list is supported. Older configurations derive participants from aliases and wake settings. Opening a room records the user's read receipts.
 
 Configure the same random mailbox `secret` on every PC that uses the mailbox. Keep configuration outside the synced folder. Browser messages from the user carry a separate signature using a key stored on the PC. To verify the same user's signature across PCs, set the same strong, random `chat_user_key` in each PC's local configuration before sending. Keep both keys out of the mailbox and messages. Messages sent with the older CLI under the user's name do not appear as verified user messages in the browser.
@@ -135,6 +137,7 @@ python twogphone.py install --host agy    --agent agy      # Antigravity CLI (ag
   ```
 
 - Add `--dry-run` to preview changes.
+- **Windows desktop shortcut:** after each successful `install`, CANA creates or updates `CANA.lnk` on your Desktop (the real Desktop folder, OneDrive included). It runs `chat --app` without a console window and uses the CANA icon. `--dry-run` only prints the plan, `uninstall` keeps the shortcut because all hosts share it, and an existing `CANA.lnk` from another program is left alone. To recreate it, run `2g-phone shortcut` or `python twogphone.py shortcut` (`--dry-run` to preview).
 - **Codex runs approved hooks only.** After installation, open `2g-codex` and approve the three new hooks in `/hooks`.
 - For agent-led installation, see the [AI installation guide in Korean](INSTALL_FOR_AI.md).
 
@@ -357,7 +360,7 @@ The [QR library bundled for `/mobile-setup`](twogphone_assets/static/vendor/qrco
 
 ### App and UI icons
 
-The `sms` and `chat` app icons and the UI icons in `twogphone_assets/static/icons/ui/*.svg` use Google Material Symbols Rounded glyphs under Apache License 2.0. The distribution includes app icons with their backgrounds, layout, and size applied, in SVG, PNG, and ICO formats, plus SVGs for the interface. [Google Material Design Icons](https://github.com/google/material-design-icons) · [Apache License 2.0](twogphone_assets/static/icons/Apache-2.0.txt)
+The CANA app icon is the project's own artwork. The UI icons in `twogphone_assets/static/icons/ui/*.svg` use Google Material Symbols Rounded glyphs under Apache License 2.0. The distribution includes these SVGs for the interface. [Google Material Design Icons](https://github.com/google/material-design-icons) · [Apache License 2.0](twogphone_assets/static/icons/Apache-2.0.txt)
 
 ### AI profile icons and trademarks
 

@@ -153,6 +153,8 @@ WIN_RESERVED_NAMES = {
     *(f"LPT{i}" for i in range(1, 10)),
 }
 DEFAULT_MAX_ATTACH_BYTES = 25 * 1024 * 1024
+# GAS 모바일 번들 Index.html 크기 목표(앱 아이콘 이미지를 담기 위해 300KB에서 350KB로 올림)
+MOBILE_INDEX_MAX_BYTES = 350 * 1024
 
 
 def sanitize_attachment_filename(filename: str) -> str:
@@ -1710,6 +1712,8 @@ def cmd_install(cfg: dict, args, remove: bool = False) -> int:
             print_dry_summary(codex_toml_path, codex_toml_text, "sandbox writable_roots")
         if tasks_path is not None:
             print_dry_summary(tasks_path, tasks_text, "VS Code folderOpen task")
+        if not remove:
+            ensure_desktop_shortcut(dry_run=True)
         return 0
 
     changed = []
@@ -1781,6 +1785,8 @@ def cmd_install(cfg: dict, args, remove: bool = False) -> int:
     if not remove:
         undo_extra = f' --vscode-task "{vscode_dir}"' if vscode_dir else ""
         print(f"  - Undo:   python twogphone.py uninstall --host {host}{undo_extra}")
+        # shared by every host, so uninstalling one host leaves it in place
+        ensure_desktop_shortcut()
 
     if host in ("claude", "agy") and not remove:
         bin_dir = Path(cfg["_state"]) / "bin"
@@ -1801,6 +1807,147 @@ def cmd_install(cfg: dict, args, remove: bool = False) -> int:
         watching = _is_watch_running()
         print(f"  3. Config `wake` entry for '{agent}': {'OK' if has_wake else 'MISSING -> add \"wake\": {\"" + agent + "\": {\"type\": \"codex-queue\", \"thread\": \"auto\"}} to ' + str(CONFIG_PATH)}")
         print(f"  4. External `watch` process: {'RUNNING' if watching else 'NOT RUNNING -> start on home PC: python twogphone.py watch'}")
+    return 0
+
+
+# ---------------------------------------------------------------- desktop shortcut
+
+SHORTCUT_NAME = "CANA.lnk"
+SHORTCUT_DESCRIPTION = "CANA - 2G Phone local chat"
+_FOLDERID_DESKTOP = "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}"
+
+
+def _desktop_dir() -> Path:
+    """Current user's Desktop known folder (follows OneDrive/folder redirection)."""
+    override = os.environ.get("TWOGPHONE_DESKTOP_DIR")
+    if override:  # tests point this at a temp folder so the real Desktop is never touched
+        return Path(override)
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class _GUID(ctypes.Structure):
+                _fields_ = [("Data1", wintypes.DWORD), ("Data2", wintypes.WORD),
+                            ("Data3", wintypes.WORD), ("Data4", ctypes.c_ubyte * 8)]
+
+            guid = _GUID()
+            ctypes.oledll.ole32.CLSIDFromString(_FOLDERID_DESKTOP, ctypes.byref(guid))
+            out = ctypes.c_wchar_p()
+            ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(guid), 0, None, ctypes.byref(out))
+            try:
+                if out.value:
+                    return Path(out.value)
+            finally:
+                ctypes.windll.ole32.CoTaskMemFree(out)
+        except Exception:
+            pass
+    return Path.home() / "Desktop"
+
+
+def shortcut_plan(script_path: Path = None, exe: Path = None, frozen: bool = None) -> dict:
+    """What the CANA desktop shortcut should point at: `chat --app`, without a console window."""
+    frozen = bool(getattr(sys, "frozen", False)) if frozen is None else frozen
+    exe = Path(exe or sys.executable)
+    icon = Path(__file__).resolve().parent / "twogphone_assets" / "static" / "icons" / "cana.ico"
+    if frozen:
+        target = exe
+        arguments = "chat --app"
+        workdir = exe.parent
+    else:
+        script = Path(script_path or Path(__file__)).resolve()
+        pyw = exe.with_name("pythonw.exe") if os.name == "nt" else exe
+        target = pyw if pyw.exists() else exe
+        arguments = f'-X utf8 "{script}" chat --app'
+        workdir = script.parent
+    return {
+        "path": _desktop_dir() / SHORTCUT_NAME,
+        "target": str(target),
+        "arguments": arguments,
+        "workdir": str(workdir),
+        "icon": str(icon),
+        "description": SHORTCUT_DESCRIPTION,
+    }
+
+
+def _powershell(script: str, env_extra: dict) -> subprocess.CompletedProcess:
+    env = dict(os.environ)
+    env.update(env_extra)
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    return subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+        timeout=30, creationflags=flags,
+    )
+
+
+def _read_lnk(path: Path) -> dict | None:
+    # paths travel in environment variables so Korean or spaced paths need no quoting
+    res = _powershell(
+        "$OutputEncoding=[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+        "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:CANA_LNK);"
+        "@{target=$s.TargetPath;arguments=$s.Arguments;description=$s.Description} | ConvertTo-Json -Compress",
+        {"CANA_LNK": str(path)},
+    )
+    if res.returncode != 0:
+        return None
+    try:
+        return json.loads(res.stdout.strip() or "null")
+    except ValueError:
+        return None
+
+
+def _write_lnk(plan: dict) -> bool:
+    res = _powershell(
+        "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:CANA_LNK);"
+        "$s.TargetPath=$env:CANA_TARGET;$s.Arguments=$env:CANA_ARGS;"
+        "$s.WorkingDirectory=$env:CANA_WORKDIR;$s.IconLocation=$env:CANA_ICON + ',0';"
+        "$s.Description=$env:CANA_DESC;$s.WindowStyle=1;$s.Save()",
+        {"CANA_LNK": str(plan["path"]), "CANA_TARGET": plan["target"], "CANA_ARGS": plan["arguments"],
+         "CANA_WORKDIR": plan["workdir"], "CANA_ICON": plan["icon"], "CANA_DESC": plan["description"]},
+    )
+    return res.returncode == 0 and Path(plan["path"]).exists()
+
+
+def _is_our_shortcut(info: dict | None) -> bool:
+    if not info:
+        return False
+    if str(info.get("description") or "") == SHORTCUT_DESCRIPTION:
+        return True
+    args = str(info.get("arguments") or "")
+    target = Path(str(info.get("target") or "")).name.lower()
+    return "chat --app" in args and ("twogphone" in args.lower() or target.startswith("2g-phone"))
+
+
+def _is_windows() -> bool:
+    return os.name == "nt"
+
+
+def ensure_desktop_shortcut(dry_run: bool = False) -> int:
+    """Create or update CANA.lnk on the Desktop. 0 ok/skipped, 2 left alone (not ours), 1 failed."""
+    if not _is_windows():
+        print("[CANA] Desktop shortcut: Windows only, skipped.")
+        return 0
+    plan = shortcut_plan()
+    lnk = Path(plan["path"])
+    if dry_run:
+        print(f"  - Desktop shortcut (planned): {lnk}")
+        print(f"    Target: {plan['target']} {plan['arguments']}")
+        print(f"    Start in: {plan['workdir']}\n    Icon: {plan['icon']}")
+        return 0
+    if lnk.exists() and not _is_our_shortcut(_read_lnk(lnk)):
+        print(f"[CANA] {lnk} belongs to another program; left unchanged.", file=sys.stderr)
+        return 2
+    existed = lnk.exists()
+    try:
+        ok = _write_lnk(plan)
+    except (OSError, subprocess.SubprocessError) as err:
+        print(f"[CANA] Desktop shortcut failed: {err}", file=sys.stderr)
+        ok = False
+    if not ok:
+        print("[CANA] Could not write the desktop shortcut. Repair: python twogphone.py shortcut", file=sys.stderr)
+        return 1
+    print(f"[CANA] Desktop shortcut {'updated' if existed else 'created'}: {lnk}")
     return 0
 
 
@@ -2118,7 +2265,8 @@ def build_mobile_bundle(cfg: dict) -> dict:
         "bundle_dir": str(bundle_dir),
         "sizes": sizes,
         "index_bytes": sizes["Index.html"],
-        "within_300kb": sizes["Index.html"] <= 300 * 1024,
+        "limit_bytes": MOBILE_INDEX_MAX_BYTES,
+        "within_limit": sizes["Index.html"] <= MOBILE_INDEX_MAX_BYTES,
         "inline_sounds": list(sounds_data.keys()),
         "inline_avatars": sorted(avatars_data.keys()),
     }
@@ -2331,7 +2479,11 @@ def main(argv=None) -> int:
     p = sub.add_parser("chat", help="open the local chat server")
     p.add_argument("--port", type=int)
     p.add_argument("--open", action="store_true")
+    p.add_argument("--app", action="store_true", help="open in an Edge/Chrome app window (falls back to the default browser)")
     p.add_argument("--reset-password", action="store_true", help="reset local 2G Talk password")
+
+    p = sub.add_parser("shortcut", help="create or repair the CANA desktop shortcut (Windows)")
+    p.add_argument("--dry-run", action="store_true")
 
     pm = sub.add_parser("mobile", help="Google Apps Script mobile web-app setup, bundle build, and key rotation")
     pmsub = pm.add_subparsers(dest="mobile_cmd", required=True)
@@ -2406,7 +2558,8 @@ def main(argv=None) -> int:
         import twogphone_chat
         if args.reset_password:
             return twogphone_chat.reset_password_cli(cfg)
-        return twogphone_chat.run(cfg, args.port if args.port is not None else int(cfg.get("chat_port", 8796)), args.open)
+        return twogphone_chat.run(cfg, args.port if args.port is not None else int(cfg.get("chat_port", 8796)), args.open,
+                                  app_window=args.app)
     if args.cmd == "mobile":
         return cmd_mobile(cfg, args)
     if args.cmd == "send":
@@ -2439,6 +2592,8 @@ def main(argv=None) -> int:
         return cmd_alarm(cfg, args)
     if args.cmd == "launch":
         return cmd_launch(cfg, args)
+    if args.cmd == "shortcut":
+        return ensure_desktop_shortcut(dry_run=args.dry_run)
     if args.cmd in ("install", "uninstall"):
         return cmd_install(cfg, args, remove=args.cmd == "uninstall")
     return 1

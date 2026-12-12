@@ -3077,20 +3077,7 @@ button,input,textarea { font-family: inherit; }
   height: 36px;
   width: 36px;
   display: inline-block;
-  border: 1px solid #fff9;
-  border-radius: 13px;
-  position: relative;
-  background: radial-gradient(ellipse at 35% 0%,#ffffffad,transparent 55%),linear-gradient(140deg,#00efe3,#268dff 53%,#4654df);
-  box-shadow: 0 4px 10px #1664d437,inset 0 2px 3px #fffa,inset 0 -3px 5px #0135af66;
-}
-
-.top-toolbar .app-icon:before,#no-room .app-icon:before {
-  content: "";
-  position: absolute;
-  inset: 8px 6px 8px;
-  border-radius: 10px 10px 10px 2px;
-  background: radial-gradient(circle,#1884e9 1.3px,transparent 1.6px) center/6px 100% repeat-x,#fff;
-  box-shadow: 0 2px 4px #144ebe50;
+  background: center / contain no-repeat var(--app-icon);
 }
 
 .device-switcher {

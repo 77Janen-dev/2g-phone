@@ -869,7 +869,7 @@ class DistributionAuthAndWizardTest(unittest.TestCase):
         self.assertIn("gasRecheckBtn", info["files"]["Index.html"])
         self.assertIn("PC에서 이미 연결", info["files"]["Index.html"])
         self.assertIn("appsscript.json", info["files"])
-        self.assertLessEqual(info["sizes"]["Index.html"], 300 * 1024)
+        self.assertLessEqual(info["sizes"]["Index.html"], 350 * 1024)
         self.assertNotIn(self.srv.cfg["secret"], json.dumps(info))
         self.assertNotIn("test-mob-key-secret-value", json.dumps(info))
 
@@ -938,3 +938,93 @@ class DistributionAuthAndWizardTest(unittest.TestCase):
 
 
 
+
+
+class ChatAppWindowTest(unittest.TestCase):
+    """`chat --app`: Edge/Chrome app window, default-browser fallback, server reuse and port conflicts."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.cfg = make_cfg(temp.name, secret="fixture-key", agents=["nova"])
+        quiet = patch.dict(os.environ, {"TWOGTALK_QUIET": "1"})
+        quiet.start()
+        self.addCleanup(quiet.stop)
+
+    def _serve(self, cfg):
+        srv = chat.TwoGTalkServer(("127.0.0.1", 0), cfg, boss_pin="", auth_required=False)
+        th = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": .02}, daemon=True)
+        th.start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(th.join, 2)
+        self.addCleanup(srv.shutdown)
+        return srv
+
+    def test_app_window_uses_edge_or_chrome(self):
+        import subprocess
+        with patch.object(chat, "_find_app_browser", return_value="C:/Edge/msedge.exe"), \
+                patch.object(subprocess, "Popen") as popen, patch("webbrowser.open") as wb:
+            self.assertEqual(chat.open_chat_url("http://127.0.0.1:8796/", app=True), "app")
+        self.assertEqual(popen.call_args.args[0], ["C:/Edge/msedge.exe", "--app=http://127.0.0.1:8796/"])
+        wb.assert_not_called()
+
+    def test_app_window_falls_back_to_default_browser(self):
+        import subprocess
+        with patch.object(chat, "_find_app_browser", return_value=None), patch("webbrowser.open", return_value=True) as wb:
+            self.assertEqual(chat.open_chat_url("http://127.0.0.1:8796/", app=True), "browser")
+        wb.assert_called_once_with("http://127.0.0.1:8796/")
+        with patch.object(chat, "_find_app_browser", return_value="C:/broken/chrome.exe"), \
+                patch.object(subprocess, "Popen", side_effect=OSError("gone")), \
+                patch("webbrowser.open", return_value=True) as wb2:
+            self.assertEqual(chat.open_chat_url("http://127.0.0.1:8796/", app=True), "browser")
+        wb2.assert_called_once()
+
+    def test_plain_open_keeps_default_browser(self):
+        with patch.object(chat, "_find_app_browser") as finder, patch("webbrowser.open", return_value=True) as wb:
+            self.assertEqual(chat.open_chat_url("http://127.0.0.1:8796/", app=False), "browser")
+        finder.assert_not_called()
+        wb.assert_called_once()
+
+    def test_app_reuses_running_server_for_same_config(self):
+        import contextlib, io
+        srv = self._serve(self.cfg)
+        with patch.object(chat, "open_chat_url") as opener, contextlib.redirect_stdout(io.StringIO()):
+            rc = chat.run(self.cfg, srv.server_port, False, app_window=True)
+        self.assertEqual(rc, 0)
+        opener.assert_called_once_with(f"http://127.0.0.1:{srv.server_port}/", app=True)
+
+    def test_port_held_by_other_service_opens_nothing(self):
+        import contextlib, io
+        other_cfg = make_cfg(tempfile.mkdtemp(), secret="other-key", agents=["x"], machine="other")
+        srv = self._serve(other_cfg)
+        with patch.object(chat, "open_chat_url") as opener, patch.object(chat, "_notify_user") as notify, \
+                contextlib.redirect_stdout(io.StringIO()):
+            rc = chat.run(self.cfg, srv.server_port, False, app_window=True)
+        if chat._probe_existing_chat_server(self.cfg, srv.server_port)[0]:
+            self.skipTest("fixture configs share an instance id")
+        self.assertEqual(rc, 1)
+        opener.assert_not_called()
+        self.assertIn("--port", notify.call_args.args[0])
+        self.assertTrue(notify.call_args.kwargs["app"])
+
+    def test_port_held_by_non_chat_socket(self):
+        import contextlib, io, socket
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        sock.listen(1)
+        self.addCleanup(sock.close)
+        with patch.object(chat, "open_chat_url") as opener, patch.object(chat, "_notify_user") as notify, \
+                contextlib.redirect_stdout(io.StringIO()):
+            rc = chat.run(self.cfg, sock.getsockname()[1], True, app_window=True)
+        self.assertEqual(rc, 1)
+        opener.assert_not_called()
+        notify.assert_called_once()
+
+    def test_pythonw_streams_are_replaced(self):
+        import sys
+        with patch.object(sys, "stdout", None), patch.object(sys, "stderr", None):
+            chat._ensure_std_streams()
+            self.assertIsNotNone(sys.stdout)
+            self.assertIsNotNone(sys.stderr)
+            sys.stdout.close()
+            sys.stderr.close()

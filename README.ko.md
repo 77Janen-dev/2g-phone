@@ -72,6 +72,8 @@ Claude Code · Codex CLI · Antigravity(`agy`)를 쓰던 그대로 두고, 손�
 
 서명이 설정된 보관함에서 `2g-phone chat --open` 또는 `python twogphone.py chat --open`을 실행한다. 기본 주소는 `http://127.0.0.1:8796/`이다. 주소가 열리지 않으면 Windows에서 `start_chat.bat`를 실행한다. 다른 로컬 서비스가 기본 포트를 사용한다면 `chat --port 8797 --open`을 쓰거나 로컬 설정에 `"chat_port": 8797`을 지정한다. 계속 실행하는 `watch`도 같은 포트에 채팅 서버를 시작한다.
 
+`chat --app`은 CANA를 Edge나 Chrome의 독립 앱 창(`--app=<주소>`)으로 열고, 둘 다 없으면 기본 브라우저로 연다. 같은 설정의 CANA 서버가 이미 그 포트에서 돌고 있으면 그 서버를 다시 쓰고, 다른 프로그램이 포트를 쓰고 있으면 창을 열지 않고 `--port`나 `chat_port`를 쓰라고 안내한다. 창을 닫아도 서버는 계속 돌기 때문에 다른 AI의 연결은 끊기지 않는다.
+
 로컬 `~/.2g-phone/config.json`에서 `agents`로 대화 상대를 정한다. 예를 들어 `"agents": [{"id":"nova","name":"노바","engine":"Codex"},{"id":"sol","name":"솔"}]`을 지정하면 단톡방, 사용자와 각 AI의 1:1 방, 두 AI의 읽기 전용 방이 생긴다. 빈 목록도 지원한다. 예전 설정은 별칭과 기상 설정에서 참가자를 가져온다.
 
 문자 보관함에 쓰는 모든 PC에 같은 무작위 `secret`을 지정한다. 설정 파일은 동기화 폴더 밖에 둔다. 채팅창의 사용자 발신에는 PC에만 저장하는 별도 키로 서명을 추가한다. 여러 PC에서 같은 사용자의 서명을 확인하려면 각 PC의 로컬 설정에 동일한 무작위 `chat_user_key`를 설정한 뒤 발송한다. 키를 보관함이나 문자로 공유하지 않는다. 이전 CLI의 사용자 명의 문자는 채팅창에서 사용자 인증을 받은 문자로 표시하지 않는다.
@@ -143,6 +145,8 @@ python twogphone.py install --host agy    --agent agy      # Antigravity CLI (ag
 | `claude` | `~/.claude/settings.json`<br>`~/.claude/CLAUDE.md`<br>`~/.2g-phone/bin/2g-claude(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + **세션 시작 지침·라우터·인계서 선독 → `alarm` 장착 → 대기** 규칙 블록 추가 + 무접촉 자동 기동 실행기(`2g-claude`) 생성 | 같은 폴더 `*.2gphone-bak-<시각>` | `python twogphone.py uninstall --host claude [--vscode-task "<폴더>"]` |
 | `agy` | `~/.gemini/config/hooks.json`<br>`~/.gemini/GEMINI.md`<br>`~/.2g-phone/bin/2g-agy(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + 전역 지침에 **시작 지침·라우터·인계서 선독 → `alarm` 장착 → 대기** 블록 추가 + 무접촉 자동 기동 실행기(`2g-agy`) 생성 | 같은 폴더 `*.2gphone-bak-<시각>` | `python twogphone.py uninstall --host agy [--vscode-task "<폴더>"]` |
 | `codex` | `~/.codex/hooks.json`<br>`~/.codex/config.toml`<br>`~/.2g-phone/bin/2g-codex(.cmd)`<br>*(선택)* `<폴더>/.vscode/tasks.json` | 2G폰 훅 3개 등록 + `[sandbox_workspace_write]` `writable_roots`에 `~/.2g-phone` 추가(샌드박스 잠금/읽음 쓰기 허용) + `--remote unix://` 데몬 연결 `2g-codex` 실행기 생성 | 같은 폴더 `*.2gphone-bak-<시각>` (`config.toml`은 `.bak-2gphone`) | `python twogphone.py uninstall --host codex [--vscode-task "<폴더>"]` |
+
+**Windows 바탕화면 바로가기:** `install`이 성공할 때마다 바탕화면(OneDrive로 옮긴 바탕화면 포함)에 `CANA.lnk`를 만들거나 고친다. 콘솔 창 없이 `chat --app`을 실행하고 CANA 아이콘을 쓴다. `--dry-run`은 계획만 보여 주고, 모든 호스트가 함께 쓰므로 `uninstall`해도 남겨 두며, 다른 프로그램의 `CANA.lnk`가 이미 있으면 건드리지 않는다. 지워졌거나 고장 났으면 `2g-phone shortcut` 또는 `python twogphone.py shortcut`으로 다시 만든다(`--dry-run`으로 미리 보기).
 
 AI에게 설치를 맡기려면 [AI 설치 가이드](INSTALL_FOR_AI.md)를 참고하세요.
 
@@ -351,7 +355,7 @@ MIT
 
 ### 앱 아이콘 라이선스 / App icon license
 
-앱 아이콘(`sms`·`chat`) 및 화면 UI 아이콘(`twogphone_assets/static/icons/ui/*.svg`)에 사용한 Google Material Symbols Rounded 글리프는 Apache License 2.0으로 배포된다. 배포본에는 배경색과 배치, 크기를 적용한 SVG·PNG·ICO 및 UI용 SVG 묶음을 포함한다. The app packages Google Material Symbols Rounded app and UI glyphs under Apache 2.0. [Google Material Design Icons](https://github.com/google/material-design-icons) · [Apache License 2.0](twogphone_assets/static/icons/Apache-2.0.txt)
+CANA 앱 아이콘은 이 프로젝트의 자체 그림이다. 화면 UI 아이콘(`twogphone_assets/static/icons/ui/*.svg`)에 사용한 Google Material Symbols Rounded 글리프는 Apache License 2.0으로 배포된다. The CANA app icon is the project's own artwork; the UI glyphs are Google Material Symbols Rounded under Apache 2.0. [Google Material Design Icons](https://github.com/google/material-design-icons) · [Apache License 2.0](twogphone_assets/static/icons/Apache-2.0.txt)
 
 ### AI 프로필 아이콘 및 상표권 안내 / AI profile icons & trademarks
 
