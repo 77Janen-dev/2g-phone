@@ -209,7 +209,7 @@ def default_prefs() -> dict:
         "setup_completed": False,
         "wizard_step": 1,
         "user_name": "사용자",
-        "theme": "system",
+        "theme": "light",
         "font_size": "medium",
         "default_device": "desktop",
         "notifications": {
@@ -687,23 +687,8 @@ def _test_mailbox_writable(mailbox_raw: str) -> tuple[bool, str, str]:
 
 
 def _default_avatar_for_agent(ag: dict) -> str:
-    eng = str(ag.get("engine") or "").strip().lower()
-    aid = str(ag.get("id") or "").strip().lower()
-    key = f"{eng} {aid}"
-    if "claude" in key or "claudecode" in key:
-        return "brand:claudecode"
-    if "codex" in key:
-        return "brand:codex"
-    for bid in ("gemini", "deepseek", "nvidia", "grok", "qwen", "mistral", "llama", "copilot", "perplexity", "kimi", "glm"):
-        if bid in key:
-            return f"brand:{bid}"
-    if "nemotron" in key:
-        return "brand:nvidia"
-    if "meta" in key:
-        return "brand:llama"
-    if "chatgpt" in key or "openai" in key:
-        return "brand:openai"
-    return ""
+    brand = g._default_brand_id(ag)
+    return f"brand:{brand}" if brand else ""
 
 
 def _apply_default_agent_avatars(cfg, cleaned: list[dict], patch: dict | None = None) -> dict:

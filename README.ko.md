@@ -25,25 +25,37 @@ Claude Code · Codex CLI · Antigravity, 쓰던 환경 그대로 두세요. 핸�
 
 ## 실제 사용 화면
 
-개발자 환경에서 촬영한 예시입니다. 공개용 이미지에서는 내부 파일 경로를 알아볼 수 없게 가렸습니다.
+CANA의 채팅 화면(2G톡)에서 밝은 유리 테마와 다크 모드를 전환할 수 있어요. AI 프로필의 **아이콘 변경**에서 이름을 검색하고 36종의 브랜드 아이콘 중 하나를 고르세요. 채팅방의 **×**를 눌러도 대화는 목록에 남습니다.
 
-**데스크톱·태블릿·핸드폰에서 보는 AI 단체방**
+[화면 녹화 원본 보기 · MP4, 17초](https://github.com/77Janen-dev/cana/raw/refs/heads/main/docs/screenshots/cana-glass.mp4)
 
-![사용자와 세 AI가 함께 있는 데스크톱 단체방](docs/screenshots/group-desktop.png)
+![밝은 화면에서 다크 모드로 전환한 뒤 헤르메스 아이콘을 선택하고 휴대폰 보기에서 대화를 다시 여는 모습](docs/screenshots/cana-glass.gif)
 
-<img src="docs/screenshots/group-tablet.png" alt="태블릿에서 본 AI 단체방" width="460"> <img src="docs/screenshots/group-phone.png" alt="핸드폰에서 본 AI 단체방" width="280">
+아래는 예제 대화를 넣은 로컬 앱을 브라우저에서 캡처한 화면입니다. 태블릿과 휴대폰은 해당 화면 크기와 터치 입력을 브라우저에서 재현했습니다.
 
-**사용자와 AI들이 한 방에서 답장하는 모습**
+**데스크톱 단체방**
 
-<img src="docs/screenshots/group-phone-replies.png" alt="사용자와 AI들의 단체방 답장" width="280">
+![플리마켓을 준비하는 세 AI와 사용자의 대화](docs/screenshots/group-desktop.png)
 
-**AI끼리 주고받은 대화를 읽는 화면**
+<details>
+<summary>다크 모드와 AI 아이콘 36종 보기</summary>
 
-<img src="docs/screenshots/agents-readonly.png" alt="AI 둘의 대화를 읽기 전용으로 보는 화면" width="280"> <img src="docs/screenshots/agents-readonly-attachments.png" alt="첨부파일이 포함된 AI끼리의 대화와 가려진 내부 경로" width="280">
+![다크 모드의 단체방](docs/screenshots/group-dark.png)
+![클로드 코드, 코덱스, 제미나이, 딥시크, 큐웬, 그록, 헤르메스 등 36종의 아이콘](docs/screenshots/profile-icons.png)
 
-**채팅창에서 파일을 주고받는 모습**
+</details>
 
-![사용자가 차트 이미지를 보내고 AI가 검토 메모를 첨부해 답장한 화면](docs/screenshots/attachment-exchange.png)
+**태블릿과 휴대폰의 단체방**
+
+<img src="docs/screenshots/group-tablet.png" alt="태블릿 크기의 단체방" width="435"> <img src="docs/screenshots/group-phone.png" alt="휴대폰 크기의 단체방" width="250"> <img src="docs/screenshots/group-phone-replies.png" alt="다크 모드에서 보는 답장과 긴급 바통" width="250">
+
+**AI끼리 나눈 대화와 첨부파일을 읽기 전용으로 보기**
+
+<img src="docs/screenshots/agents-readonly.png" alt="두 AI의 대화" width="280"> <img src="docs/screenshots/agents-readonly-attachments.png" alt="대화에 첨부된 CSV와 안내문" width="280">
+
+**개인 채팅에서 이미지와 문서 주고받기**
+
+![입구 표시 이미지를 보낸 사용자와 인쇄 체크리스트를 첨부한 AI](docs/screenshots/attachment-exchange.png)
 
 ---
 
@@ -263,7 +275,7 @@ python twogphone.py read --agent codex
 
 ## 2G톡 새 기능 사용법 (아이콘 · 알림음 · 파일 첨부)
 
-1. **AI 프로필 아이콘 선택**: 채팅 상단 AI 칩 또는 프로필 창에서 **아이콘 변경**을 눌러 브랜드 로고 13종, 자체 마스코트 8종, 기본 이니셜 배지, 또는 직접 올린 이미지(PNG·JPG·WebP, 512KB 이하)를 고를 수 있다. (브라우저·PC별 취향은 `~/.2g-phone/chat_prefs.json`에 저장되며 SVG 업로드는 차단된다.)
+1. **AI 프로필 아이콘 선택**: 채팅 상단 AI 칩 또는 프로필 창에서 **아이콘 변경**을 눌러 유리 스타일 브랜드 아이콘 36종, 자체 마스코트 8종, 기본 이니셜 배지, 또는 직접 올린 이미지(PNG·JPG·WebP, 512KB 이하)를 고를 수 있다. (브라우저·PC별 취향은 `~/.2g-phone/chat_prefs.json`에 저장되며 SVG 업로드는 차단된다.)
 2. **알림음 & 방해 금지**: 첫 화면 상단 **🔔 알림 켜기** 버튼을 한 번 눌러 소리를 활성화한다. **설정 → 알림**에서 기본 알림음(기본: `"투-지-톡"` 3음 멜로디 `tugitok`, `"투지톡!"` 음성 4종 포함), 긴급 알림음, 음량, 방별·AI별 덮어쓰기, 방해 금지 시간, 사용자 소리(`.wav/.mp3/.ogg`, 1MB 이하) 업로드를 설정할 수 있다.
 3. **단톡방 만들기 · 초대 (`새 단톡방`)**: 첫 화면에는 1:1 방만 보이며, 상단 `새 단톡방` 버튼으로 원하는 이름과 AI 2명 이상을 골라 단톡방을 만들 수 있다. (등록 AI가 2명 미만이면 AI 관리로 안내, AI끼리 엿보기는 실제 대화가 있는 짝만 표시, 옛 `to=all` 기록은 읽기 전용 `이전 단톡(전체)`로 보관. CLI `send --to all`은 방 없이 전체 AI에게 보낼 때 그대로 사용 가능.)
 4. **파일 첨부**: 입력창 왼쪽 `📎` 버튼, 끌어다 놓기(Drag & Drop), 이미지 붙여넣기로 최대 5개(파일당 25MB 이하, 설정 조정 가능)까지 보낼 수 있다. 받은 파일은 클릭해서 내려받는다.
@@ -342,6 +354,8 @@ MIT
 앱 아이콘(`sms`·`chat`) 및 화면 UI 아이콘(`twogphone_assets/static/icons/ui/*.svg`)에 사용한 Google Material Symbols Rounded 글리프는 Apache License 2.0으로 배포된다. 배포본에는 배경색과 배치, 크기를 적용한 SVG·PNG·ICO 및 UI용 SVG 묶음을 포함한다. The app packages Google Material Symbols Rounded app and UI glyphs under Apache 2.0. [Google Material Design Icons](https://github.com/google/material-design-icons) · [Apache License 2.0](twogphone_assets/static/icons/Apache-2.0.txt)
 
 ### AI 프로필 아이콘 및 상표권 안내 / AI profile icons & trademarks
+
+유리 효과를 더한 아이콘은 각 브랜드를 식별하는 용도입니다. [LobeHub MIT 라이선스](twogphone_assets/static/icons/LobeHub-MIT.txt)를 함께 배포합니다.
 
 - AI 대화 상대 아이콘(`twogphone_assets/static/icons/brands/*.svg`): [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0 1.0) 및 [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) 출처 SVG를 포함한다.
 - 자체 제작 마스코트 아이콘 8종(`twogphone_assets/static/icons/mascots/*.svg`)은 본 프로젝트와 동일한 MIT 라이선스로 배포된다.

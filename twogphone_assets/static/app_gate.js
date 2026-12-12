@@ -1,4 +1,4 @@
-/* 2G톡 스플래시 · 첫 설정 마법사 · 로그인 · 설정(8탭) · 테마 전환 컨트롤러 */
+/* CANA 스플래시 · 첫 설정 마법사 · 로그인 · 설정(8탭) · 테마 전환 컨트롤러 */
 (function () {
   "use strict";
 
@@ -901,7 +901,7 @@
       if (st.theme && !chat().safeGetStorage("2gtalk_theme", "")) {
         applyTheme(st.theme, false);
       } else {
-        applyTheme(chat().safeGetStorage("2gtalk_theme", st.theme || "system"), false);
+        applyTheme(chat().safeGetStorage("2gtalk_theme", st.theme || "light"), false);
       }
       if (st.font_size) applyFontSize(st.font_size);
 
@@ -940,7 +940,7 @@
   function initGate() {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     chat().state.token = chat().readToken();
-    applyTheme(chat().safeGetStorage("2gtalk_theme", "system"), false);
+    applyTheme(chat().safeGetStorage("2gtalk_theme", "light"), false);
     applyFontSize(chat().safeGetStorage("2gtalk_font_size", "medium"));
     bindGateEvents();
     bootApp();

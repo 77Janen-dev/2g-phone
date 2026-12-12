@@ -6,6 +6,9 @@
       "file": "brands/claudecode.svg",
       "bg": "#f6ede4",
       "keywords": [
+        "클로드코드",
+        "클로드",
+        "코드",
         "claude code",
         "claudecode",
         "anthropic",
@@ -21,43 +24,13 @@
       "file": "brands/codex.svg",
       "bg": "#eef7f3",
       "keywords": [
+        "코덱스",
         "codex",
-        "openai",
-        "코덱스"
+        "openai"
       ],
       "license": "MIT (lobe-icons)",
       "mono": false,
       "color": "multi"
-    },
-    {
-      "id": "claude",
-      "name": "Claude",
-      "file": "brands/claude.svg",
-      "bg": "#f6ede4",
-      "keywords": [
-        "claude",
-        "anthropic",
-        "클로드"
-      ],
-      "license": "CC0-1.0 (simple-icons)",
-      "mono": false,
-      "color": "#D97757"
-    },
-    {
-      "id": "openai",
-      "name": "ChatGPT",
-      "file": "brands/openai.svg",
-      "bg": "#eef7f3",
-      "keywords": [
-        "openai",
-        "chatgpt",
-        "codex",
-        "코덱스",
-        "챗지피티"
-      ],
-      "license": "MIT (lobe-icons)",
-      "mono": true,
-      "color": "#000000"
     },
     {
       "id": "gemini",
@@ -65,9 +38,9 @@
       "file": "brands/gemini.svg",
       "bg": "#eaf2ff",
       "keywords": [
+        "제미나이",
         "gemini",
-        "google",
-        "제미나이"
+        "google"
       ],
       "license": "MIT (lobe-icons)",
       "mono": false,
@@ -79,41 +52,13 @@
       "file": "brands/deepseek.svg",
       "bg": "#eaf0ff",
       "keywords": [
-        "deepseek",
-        "딥시크"
+        "딥시크",
+        "딥시크AI",
+        "deepseek"
       ],
       "license": "CC0-1.0 (simple-icons)",
       "mono": false,
       "color": "#5786FE"
-    },
-    {
-      "id": "nvidia",
-      "name": "Nemotron / NVIDIA",
-      "file": "brands/nvidia.svg",
-      "bg": "#edf7e8",
-      "keywords": [
-        "nvidia",
-        "nemotron",
-        "엔비디아",
-        "네모트론"
-      ],
-      "license": "CC0-1.0 (simple-icons)",
-      "mono": false,
-      "color": "#76B900"
-    },
-    {
-      "id": "grok",
-      "name": "Grok",
-      "file": "brands/grok.svg",
-      "bg": "#f1f3f5",
-      "keywords": [
-        "grok",
-        "xai",
-        "그록"
-      ],
-      "license": "MIT (lobe-icons)",
-      "mono": true,
-      "color": "#000000"
     },
     {
       "id": "qwen",
@@ -121,13 +66,177 @@
       "file": "brands/qwen.svg",
       "bg": "#f0ecff",
       "keywords": [
+        "큐웬",
+        "큐원",
+        "퀀",
+        "통이치엔원",
         "qwen",
-        "alibaba",
-        "큐원"
+        "alibaba"
       ],
       "license": "CC0-1.0 (simple-icons)",
       "mono": false,
       "color": "#6950EF"
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "file": "brands/grok.svg",
+      "bg": "#f1f3f5",
+      "keywords": [
+        "그록",
+        "xai",
+        "grok"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": false,
+      "color": "#000000"
+    },
+    {
+      "id": "hermesagent",
+      "file": "brands/hermesagent.svg",
+      "bg": "transparent",
+      "name": "Hermes Agent",
+      "keywords": [
+        "헤르메스",
+        "허미스",
+        "헤르메스에이전트",
+        "누스",
+        "Nous"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "openclaw",
+      "file": "brands/openclaw.svg",
+      "bg": "transparent",
+      "name": "OpenClaw",
+      "keywords": [
+        "오픈클로",
+        "오픈클로우",
+        "몰트봇"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "antigravity",
+      "file": "brands/antigravity.svg",
+      "bg": "transparent",
+      "name": "Antigravity",
+      "keywords": [
+        "안티그래비티",
+        "안티그라비티"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "cursor",
+      "file": "brands/cursor.svg",
+      "bg": "transparent",
+      "name": "Cursor",
+      "keywords": [
+        "커서"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "opencode",
+      "file": "brands/opencode.svg",
+      "bg": "transparent",
+      "name": "OpenCode",
+      "keywords": [
+        "오픈코드"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "ollama",
+      "file": "brands/ollama.svg",
+      "bg": "transparent",
+      "name": "Ollama",
+      "keywords": [
+        "올라마"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "file": "brands/claude.svg",
+      "bg": "#f6ede4",
+      "keywords": [
+        "클로드",
+        "앤트로픽",
+        "claude",
+        "anthropic"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#D97757"
+    },
+    {
+      "id": "openai",
+      "name": "ChatGPT",
+      "file": "brands/openai.svg",
+      "bg": "#eef7f3",
+      "keywords": [
+        "챗지피티",
+        "챗GPT",
+        "오픈AI",
+        "오픈에이아이",
+        "openai",
+        "chatgpt",
+        "codex",
+        "코덱스"
+      ],
+      "license": "MIT (lobe-icons)",
+      "mono": false,
+      "color": "#000000"
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "file": "brands/copilot.svg",
+      "bg": "#eef2f6",
+      "keywords": [
+        "깃허브",
+        "코파일럿",
+        "copilot",
+        "github"
+      ],
+      "license": "CC0-1.0 (simple-icons)",
+      "mono": false,
+      "color": "#000000"
+    },
+    {
+      "id": "mscopilot",
+      "file": "brands/mscopilot.svg",
+      "bg": "transparent",
+      "name": "Microsoft Copilot",
+      "keywords": [
+        "마이크로소프트",
+        "코파일럿",
+        "MS"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "geminicli",
+      "file": "brands/geminicli.svg",
+      "bg": "transparent",
+      "name": "Gemini CLI",
+      "keywords": [
+        "제미나이",
+        "CLI"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
     },
     {
       "id": "mistral",
@@ -135,8 +244,9 @@
       "file": "brands/mistral.svg",
       "bg": "#fff0e6",
       "keywords": [
-        "mistral",
-        "미스트랄"
+        "미스트랄",
+        "미스트럴",
+        "mistral"
       ],
       "license": "CC0-1.0 (simple-icons)",
       "mono": false,
@@ -144,32 +254,33 @@
     },
     {
       "id": "llama",
-      "name": "Llama / Meta",
+      "name": "Llama",
       "file": "brands/llama.svg",
       "bg": "#e8f3ff",
       "keywords": [
-        "llama",
-        "meta",
         "라마",
-        "메타"
+        "메타",
+        "llama",
+        "meta"
       ],
       "license": "CC0-1.0 (simple-icons)",
       "mono": false,
       "color": "#0467DF"
     },
     {
-      "id": "copilot",
-      "name": "Copilot",
-      "file": "brands/copilot.svg",
-      "bg": "#eef2f6",
+      "id": "nvidia",
+      "name": "NVIDIA",
+      "file": "brands/nvidia.svg",
+      "bg": "#edf7e8",
       "keywords": [
-        "copilot",
-        "github",
-        "코파일럿"
+        "엔비디아",
+        "네모트론",
+        "nvidia",
+        "nemotron"
       ],
       "license": "CC0-1.0 (simple-icons)",
-      "mono": true,
-      "color": "#000000"
+      "mono": false,
+      "color": "#76B900"
     },
     {
       "id": "perplexity",
@@ -177,8 +288,8 @@
       "file": "brands/perplexity.svg",
       "bg": "#e8f6f7",
       "keywords": [
-        "perplexity",
-        "퍼플렉시티"
+        "퍼플렉시티",
+        "perplexity"
       ],
       "license": "CC0-1.0 (simple-icons)",
       "mono": false,
@@ -190,12 +301,13 @@
       "file": "brands/kimi.svg",
       "bg": "#edf2ff",
       "keywords": [
+        "키미",
+        "문샷",
         "kimi",
-        "moonshot",
-        "키미"
+        "moonshot"
       ],
       "license": "CC0-1.0 (simple-icons)",
-      "mono": true,
+      "mono": false,
       "color": "#000000"
     },
     {
@@ -204,6 +316,7 @@
       "file": "brands/glm.svg",
       "bg": "#eef5ff",
       "keywords": [
+        "지엘엠",
         "glm",
         "chatglm",
         "zhipu",
@@ -212,6 +325,153 @@
       "license": "MIT (lobe-icons)",
       "mono": false,
       "color": "multi"
+    },
+    {
+      "id": "zai",
+      "file": "brands/zai.svg",
+      "bg": "transparent",
+      "name": "Z.ai",
+      "keywords": [
+        "지에이아이"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "windsurf",
+      "file": "brands/windsurf.svg",
+      "bg": "transparent",
+      "name": "Windsurf",
+      "keywords": [
+        "윈드서프"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "kiro",
+      "file": "brands/kiro.svg",
+      "bg": "transparent",
+      "name": "Kiro",
+      "keywords": [
+        "키로"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "cline",
+      "file": "brands/cline.svg",
+      "bg": "transparent",
+      "name": "Cline",
+      "keywords": [
+        "클라인"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "roocode",
+      "file": "brands/roocode.svg",
+      "bg": "transparent",
+      "name": "Roo Code",
+      "keywords": [
+        "루코드",
+        "루",
+        "코드"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "lmstudio",
+      "file": "brands/lmstudio.svg",
+      "bg": "transparent",
+      "name": "LM Studio",
+      "keywords": [
+        "엘엠스튜디오"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "openrouter",
+      "file": "brands/openrouter.svg",
+      "bg": "transparent",
+      "name": "OpenRouter",
+      "keywords": [
+        "오픈라우터"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "minimax",
+      "file": "brands/minimax.svg",
+      "bg": "transparent",
+      "name": "MiniMax",
+      "keywords": [
+        "미니맥스"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "manus",
+      "file": "brands/manus.svg",
+      "bg": "transparent",
+      "name": "Manus",
+      "keywords": [
+        "마누스"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "devin",
+      "file": "brands/devin.svg",
+      "bg": "transparent",
+      "name": "Devin",
+      "keywords": [
+        "데빈"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "groq",
+      "file": "brands/groq.svg",
+      "bg": "transparent",
+      "name": "Groq",
+      "keywords": [
+        "그로크",
+        "그록"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "trae",
+      "file": "brands/trae.svg",
+      "bg": "transparent",
+      "name": "TRAE",
+      "keywords": [
+        "트레이",
+        "트래"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
+    },
+    {
+      "id": "huggingface",
+      "file": "brands/huggingface.svg",
+      "bg": "transparent",
+      "name": "Hugging Face",
+      "keywords": [
+        "허깅페이스"
+      ],
+      "mono": false,
+      "license": "MIT (lobe-icons)"
     }
   ],
   "mascots": [

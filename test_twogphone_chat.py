@@ -344,7 +344,12 @@ class DistributionAuthAndWizardTest(unittest.TestCase):
         import re
         icons_dir = chat.STATIC_DIR / "icons"
         index = json.loads((icons_dir / "index.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(index.get("brands", [])), 15)
+        self.assertEqual(len(index["brands"]), 36)
+        self.assertEqual(len({item["id"] for item in index["brands"]}), 36)
+        for engine, brand in (("Hermes Agent", "hermesagent"), ("Qwen", "qwen"),
+                              ("DeepSeek", "deepseek"), ("Grok", "grok"), ("Groq", "groq"),
+                              ("Microsoft Copilot", "mscopilot"), ("OpenCode", "opencode")):
+            self.assertEqual(chat._default_avatar_for_agent({"engine": engine}), "brand:" + brand)
         self.assertEqual(len(index.get("mascots", [])), 8)
         for group in ("brands", "mascots"):
             for item in index[group]:

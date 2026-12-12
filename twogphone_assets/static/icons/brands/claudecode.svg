@@ -1,1 +1,15 @@
-<svg height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>Claude Code</title><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg>
+<svg viewBox="-1 0 26 26" xmlns="http://www.w3.org/2000/svg"><title>Claude Code</title>
+ <defs><linearGradient id="body" x1="0" x2=".35" y1="0" y2="1"><stop offset="0" stop-color="#ffdebe" stop-opacity="0.95"/><stop offset="0.27" stop-color="#ff9980" stop-opacity="0.95"/><stop offset="0.56" stop-color="#ee5847" stop-opacity="0.99"/><stop offset="0.85" stop-color="#ff8275" stop-opacity="0.98"/><stop offset="1" stop-color="#ffd6ae" stop-opacity="0.92"/></linearGradient><linearGradient id="wall" x1="0" x2=".35" y1="0" y2="1"><stop offset="0" stop-color="#ffbd87" stop-opacity="1"/><stop offset="0.4" stop-color="#e04537" stop-opacity="1"/><stop offset="0.76" stop-color="#a9333c" stop-opacity="1"/><stop offset="1" stop-color="#ff8170" stop-opacity="1"/></linearGradient><linearGradient id="rim" x1=".18" y1=".05" x2=".85" y2=".9"><stop offset="0" stop-color="white" stop-opacity="1"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.12"/><stop offset="0.83" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0.92"/></linearGradient><linearGradient id="light" x1="0" x2="1" y1=".3" y2=".65"><stop offset="0" stop-color="#fff" stop-opacity="0.96"/><stop offset="0.16" stop-color="#fff" stop-opacity="0.17"/><stop offset="0.54" stop-color="#fff" stop-opacity="0.02"/><stop offset="0.76" stop-color="#fff" stop-opacity="0.44"/><stop offset="1" stop-color="#fff" stop-opacity="0.02"/></linearGradient><path id="mark" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949z"/><clipPath id="inside"><use href="#mark"/></clipPath></defs>
+ <g stroke-linejoin="round" fill="url(#wall)" stroke="url(#wall)" stroke-width=".46">
+ <use href="#mark" transform="translate(0 1.04)"/>
+ <use href="#mark" transform="translate(0 .54)"/>
+ <use href="#mark" transform="translate(0 .06)"/>
+ </g>
+ <use href="#mark" fill="url(#body)"/>
+ <g clip-path="url(#inside)">
+ <use href="#mark" stroke="url(#rim)" stroke-width="1.45" fill="none" opacity=".35"/>
+ <path d="M0 4H24V7Q18 7.6 12 9.4T0 11Z" fill="url(#light)"/>
+ <path d="M4.2 6.2H15.5M1 11.59h1.1M10 16.36h7" fill="none" stroke="white" opacity=".84" stroke-linecap="round" stroke-width=".36"/>
+ </g>
+ <use href="#mark" stroke="url(#rim)" stroke-width=".29" fill="none" stroke-linejoin="round"/><path fill="#321831" d="M6 8.1h1.55v3H6zm10.45 0H18v3h-1.55z"/><path d="M6 11.25h1.55m8.9 0H18" fill="none" stroke="#fff" stroke-width=".28" opacity=".8"/>
+ </svg>

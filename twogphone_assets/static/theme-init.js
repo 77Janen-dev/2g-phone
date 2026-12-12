@@ -1,10 +1,10 @@
 /* 첫 페인트 전에 테마와 글꼴 크기를 적용해 깜빡임(FOUC)을 방지한다. */
 (function () {
   "use strict";
-  var pref = "system";
+  var pref = "light";
   var fontSize = "medium";
   try {
-    pref = localStorage.getItem("2gtalk_theme") || "system";
+    pref = localStorage.getItem("2gtalk_theme") || "light";
     fontSize = localStorage.getItem("2gtalk_font_size") || "medium";
   } catch (e) {}
 

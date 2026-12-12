@@ -1,4 +1,4 @@
-/* 2G톡 프론트엔드 클라이언트 (표준 바닐라 JS, 외부 의존성 0)
+/* CANA 프론트엔드 클라이언트 (표준 바닐라 JS, 외부 의존성 0)
  * - XSS 방어: 메시지·파일 경로는 100% textContent / DOM API로만 렌더링
  * - 1.5초 증분 커서 폴링 (실패 시 1.5 -> 3 -> 6초 백오프)
  * - 기기 3종(desktop/tablet/phone), 단톡·사용자 1:1·AI 엿보기·AI별 프로필/통합 대화 뷰
@@ -70,15 +70,17 @@
     return canvas.toDataURL();
   }
 
-  const MONO_BRANDS = new Set(["openai", "grok", "copilot", "kimi"]);
-
   function defaultBrandForAgent(id) {
     const ag = state.agents && state.agents[id];
     const key = (((ag && ag.engine) || "") + " " + (id || "")).toLowerCase();
-    if (key.includes("claude") || key.includes("claudecode")) return "claudecode";
-    if (key.includes("codex")) return "codex";
-    for (const bid of ["gemini", "deepseek", "nvidia", "grok", "qwen", "mistral", "llama", "copilot", "perplexity", "kimi", "glm"]) {
-      if (key.includes(bid)) return bid;
+    const compact = key.replace(/[\s._-]+/g, "");
+    if (compact.includes("claude")) return "claudecode";
+    if (compact.includes("codex")) return "codex";
+    if (compact.includes("hermes")) return "hermesagent";
+    if (compact.includes("microsoftcopilot") || compact.includes("mscopilot")) return "mscopilot";
+    if (compact.includes("zai")) return "zai";
+    for (const bid of ["antigravity", "openclaw", "hermesagent", "cursor", "opencode", "ollama", "windsurf", "kiro", "cline", "roocode", "lmstudio", "openrouter", "minimax", "manus", "devin", "groq", "trae", "huggingface", "gemini", "deepseek", "nvidia", "grok", "qwen", "mistral", "llama", "copilot", "perplexity", "kimi", "glm"]) {
+      if (compact.includes(bid)) return bid;
     }
     if (key.includes("nemotron")) return "nvidia";
     if (key.includes("meta")) return "llama";
@@ -86,17 +88,10 @@
     return "";
   }
 
-  function isMonoAvatar(id) {
-    const pref = state.avatars && state.avatars[id];
-    const bid = (typeof pref === "string" && pref.startsWith("brand:")) ? pref.slice(6) : (!pref ? defaultBrandForAgent(id) : "");
-    return bid ? MONO_BRANDS.has(bid) : false;
-  }
-
   function applyAvatarImg(img, id) {
     if (!img) return;
     const url = AVATAR_URLS[id] || AVATAR_URLS.boss;
     if (url) img.src = url; // before configureRooms() runs this is undefined -> a request to ".../undefined" (404)
-    img.classList.toggle("is-mono-brand", isMonoAvatar(id));
   }
 
   function resolveAvatarUrl(id, name, index) {
@@ -478,6 +473,135 @@
     };
   }
 
+  /* 단톡방 시각 구분 도우미: AI별 색 레인, 답장 대상 추정, 파일 종류 배지 */
+  const LANE_COUNT = 6;
+
+  function laneForSender(code) {
+    if (!code || code === "boss") return "boss";
+    const ids = Object.keys(state.agents || {});
+    const idx = ids.indexOf(code);
+    if (idx >= 0) return String((idx % LANE_COUNT) + 1);
+    let h = 0;
+    for (const ch of String(code)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return String((h % LANE_COUNT) + 1);
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // 본문 첫머리 호칭("Gemini,", "Claude님:"), @멘션, [2G→이름: …] 태그로 답장 대상을 찾는다.
+  // 백엔드에 답장 필드가 없으므로 글에 적힌 이름만 쓰고, 이름이 없으면 추정하지 않는다.
+  function detectAddressees(text, people, selfCode) {
+    const found = [];
+    const add = (person) => {
+      if (person && person.code !== selfCode && !found.some((f) => f.code === person.code)) found.push(person);
+    };
+    const src = String(text || "");
+    const byLength = people.filter((x) => x && x.name).sort((a, b) => b.name.length - a.name.length);
+    let rest = src.replace(/^\s+/, "");
+    for (let guard = 0; guard < 4; guard += 1) {
+      let hit = null;
+      for (const person of byLength) {
+        const nm = escapeRegExp(person.name);
+        const m = rest.match(new RegExp("^@?" + nm + "(?:님|아|야|에게)?\\s*[,，:、]\\s*", "i"))
+          || rest.match(new RegExp("^@" + nm + "(?=\\s)\\s*", "i"));
+        if (m) {
+          hit = m[0];
+          add(person);
+          break;
+        }
+      }
+      if (!hit) break;
+      rest = rest.slice(hit.length);
+    }
+    for (const person of byLength) {
+      const re = new RegExp("(^|[\\s(\\[])@" + escapeRegExp(person.name) + "(?![0-9A-Za-z가-힣_])", "i");
+      if (re.test(src)) add(person);
+    }
+    const tagRe = /\[2G!?→([^:\]|]+)/g;
+    let t;
+    while ((t = tagRe.exec(src))) {
+      const nm = t[1].trim().toLowerCase();
+      add(people.find((x) => x.name.toLowerCase() === nm || x.code === nm));
+    }
+    return found;
+  }
+
+  function roomPeople() {
+    const list = Object.values(state.agents || {}).map((a) => ({ code: a.id, name: a.name }));
+    list.push({ code: "boss", name: state.userName || "사용자" });
+    return list;
+  }
+
+  function replyTargetsFor(msg) {
+    const people = roomPeople();
+    const addressed = detectAddressees(msg.msg, people, msg.from_code);
+    if (addressed.length) return addressed;
+    const to = String(msg.to_code || "");
+    if (to && to !== "all" && !to.startsWith("room:") && to !== msg.from_code) {
+      const person = people.find((x) => x.code === to);
+      if (person) return [person];
+    }
+    return [];
+  }
+
+  function buildReplyChip(targets) {
+    const chip = document.createElement("span");
+    chip.className = "msg-reply-chip";
+    const names = targets.map((x) => x.name).join(", ");
+    chip.setAttribute("aria-label", `${names}에게 보내는 말`);
+    const arrow = document.createElement("span");
+    arrow.className = "msg-reply-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↪";
+    chip.appendChild(arrow);
+    targets.forEach((person) => {
+      const who = document.createElement("span");
+      who.className = "msg-reply-target";
+      who.dataset.lane = laneForSender(person.code);
+      who.setAttribute("aria-hidden", "true");
+      const img = document.createElement("img");
+      applyAvatarImg(img, person.code);
+      img.alt = "";
+      who.appendChild(img);
+      who.appendChild(document.createTextNode(person.name));
+      chip.appendChild(who);
+    });
+    const tail = document.createElement("span");
+    tail.className = "msg-reply-tail";
+    tail.setAttribute("aria-hidden", "true");
+    tail.textContent = "에게";
+    chip.appendChild(tail);
+    return chip;
+  }
+
+  const FILE_KINDS = {
+    png: "image", jpg: "image", jpeg: "image", webp: "image", gif: "image", heic: "image",
+    md: "doc", txt: "doc", pdf: "doc", docx: "doc", hwp: "doc", hwpx: "doc", odt: "doc", log: "doc",
+    csv: "sheet", xlsx: "sheet", json: "sheet", pptx: "slide", zip: "archive", "7z": "archive",
+    mp3: "media", wav: "media", ogg: "media", m4a: "media", mp4: "media", mov: "media", webm: "media",
+  };
+
+  function fileKindOf(name) {
+    const raw = String(name || "");
+    const ext = raw.includes(".") ? raw.split(".").pop().toLowerCase() : "";
+    return { ext: ext && ext.length <= 4 ? ext.toUpperCase() : "FILE", kind: FILE_KINDS[ext] || "other" };
+  }
+
+  function buildFileBadge(card, name) {
+    const info = fileKindOf(name);
+    card.dataset.kind = info.kind;
+    const iconWrap = document.createElement("span");
+    iconWrap.className = "file-card-icon";
+    iconWrap.setAttribute("aria-hidden", "true");
+    const ext = document.createElement("span");
+    ext.className = "file-card-ext";
+    ext.textContent = info.ext;
+    iconWrap.appendChild(ext);
+    return iconWrap;
+  }
+
   function showToast(message) {
     if (!els.toastNotice) return;
     els.toastNotice.textContent = message;
@@ -658,10 +782,10 @@
         const idx = state.orderedRoomIds.indexOf(rid);
         item.className =
           "room-item" +
-          (state.activeRoom === rid ? " is-active" : "") +
+          (!els.messengerBody.classList.contains("chat-closed") && state.activeRoom === rid ? " is-active" : "") +
           (state.focusedRoomIdx === idx ? " is-focused" : "");
         item.setAttribute("role", "option");
-        item.setAttribute("aria-selected", state.activeRoom === rid ? "true" : "false");
+        item.setAttribute("aria-selected", !els.messengerBody.classList.contains("chat-closed") && state.activeRoom === rid ? "true" : "false");
         item.dataset.roomId = rid;
         item.addEventListener("click", () => selectRoom(rid));
 
@@ -772,7 +896,7 @@
       mBtn.setAttribute("aria-label", "단톡방 멤버 초대 · 내보내기 · 이름 변경 · 삭제");
       mBtn.addEventListener("click", () => {
         if (IS_GAS) {
-          showToast("단톡방 만들기·수정은 PC 2G톡에서 진행해 주세요.");
+          showToast("단톡방 만들기·수정은 PC CANA에서 진행해 주세요.");
           return;
         }
         openRoomModal(rInfo.rid);
@@ -959,6 +1083,8 @@
         (isMine ? " is-mine" : "") +
         (groupedWithPrev ? " is-Grouped" : "");
       row.dataset.msgId = msg.id;
+      row.dataset.lane = laneForSender(isMine ? "boss" : msg.from_code);
+      if (msg.kind === "baton") row.classList.add("is-handoff");
 
       // 상대방 아바타 열 (연속 문자는 공간만 유지하고 프로필 생략)
       if (!isMine) {
@@ -986,17 +1112,23 @@
       const contentCol = document.createElement("div");
       contentCol.className = "msg-content-col";
 
-      // 발신자 이름 & (통합 뷰일 때) 방 출처 배지
-      if (!groupedWithPrev && (!isMine || isAllAiView)) {
+      // 발신자 이름 & 답장 대상 & (통합 뷰일 때) 방 출처 배지
+      const showsReplyTo = rInfo.section === "custom" || rInfo.section === "legacy" || isAllAiView;
+      const replyTargets = showsReplyTo ? replyTargetsFor(msg) : [];
+      const showSender = !groupedWithPrev && (!isMine || isAllAiView);
+      if (showSender || replyTargets.length > 0) {
         const senderLine = document.createElement("div");
         senderLine.className = "msg-sender-line";
-        if (!isMine) {
+        if (!isMine && showSender) {
           const nameSpan = document.createElement("span");
           nameSpan.className = "msg-sender-name";
           nameSpan.textContent = msg.from;
           senderLine.appendChild(nameSpan);
         }
-        if (isAllAiView) {
+        if (replyTargets.length > 0) {
+          senderLine.appendChild(buildReplyChip(replyTargets));
+        }
+        if (isAllAiView && showSender) {
           const originBadge = document.createElement("span");
           originBadge.className = "msg-room-origin";
           originBadge.textContent = ROOM_SHORT_LABELS[msg.room] || msg.room;
@@ -1026,7 +1158,15 @@
       if (isBaton) {
         const banner = document.createElement("div");
         banner.className = "baton-banner";
-        banner.textContent = msg.boss ? "긴급 · 사용자 직접 지시" : "긴급 바통";
+        const bLabel = document.createElement("span");
+        bLabel.className = "baton-label";
+        bLabel.textContent = msg.boss ? "긴급 · 사용자 직접 지시" : "긴급 바통";
+        banner.appendChild(bLabel);
+        const handTo = replyTargetsFor(msg);
+        const route = document.createElement("span");
+        route.className = "baton-route";
+        route.textContent = `${msg.from} → ${handTo.length ? handTo.map((x) => x.name).join(", ") : (msg.to || "전체")}`;
+        banner.appendChild(route);
         bubble.appendChild(banner);
       }
 
@@ -1092,12 +1232,7 @@
             }
             dl.style.textDecoration = "none";
             dl.setAttribute("aria-label", `${name} 내려받기`);
-            const iconWrap = document.createElement("span");
-            iconWrap.className = "file-card-icon";
-            const iconEl = document.createElement("span");
-            iconEl.className = "ms-icon ms-attach_file";
-            iconEl.setAttribute("aria-hidden", "true");
-            iconWrap.appendChild(iconEl);
+            const iconWrap = buildFileBadge(dl, name);
             const info = document.createElement("span");
             info.className = "file-card-info";
             const nSp = document.createElement("span");
@@ -1117,6 +1252,7 @@
           if (isPrimary && (msg.attach_status === "syncing" || msg.attach_status === "tampered" || msg.attach_status === "blocked")) {
             const card = document.createElement("div");
             card.className = "file-card" + (msg.attach_status !== "syncing" ? " is-warn" : "");
+            card.appendChild(buildFileBadge(card, msg.attach_name || splitFilePath(fp).name));
             const info = document.createElement("span");
             info.className = "file-card-info";
             const nSp = document.createElement("span");
@@ -1140,16 +1276,12 @@
           const card = document.createElement("button");
           card.type = "button";
           card.className = "file-card";
-          card.title = `클릭하여 경로 복사: ${fp}`;
+          // 화면에는 파일 이름만 보이고, 폴더 경로는 누를 때 클립보드로만 복사한다.
+          card.title = "클릭하여 경로 복사";
           card.setAttribute("aria-label", `첨부 파일 ${parts.name} 경로 복사`);
           card.addEventListener("click", () => copyPathToClipboard(fp));
 
-          const iconWrap = document.createElement("span");
-          iconWrap.className = "file-card-icon";
-          const iconEl = document.createElement("span");
-          iconEl.className = "ms-icon ms-attach_file";
-          iconEl.setAttribute("aria-hidden", "true");
-          iconWrap.appendChild(iconEl);
+          const iconWrap = buildFileBadge(card, parts.name);
 
           const info = document.createElement("span");
           info.className = "file-card-info";
@@ -1158,7 +1290,7 @@
           nameSpan.textContent = parts.name;
           const dirSpan = document.createElement("span");
           dirSpan.className = "file-card-dir";
-          dirSpan.textContent = parts.dir || fp;
+          dirSpan.textContent = "눌러서 경로 복사";
           info.appendChild(nameSpan);
           info.appendChild(dirSpan);
 
@@ -1274,14 +1406,20 @@
 
   function ensureBossPinIfRequired() {
     if (!state.pinRequired || state.bossPin) return true;
-    const entered = window.prompt("2G톡 사용자 본인 인증 PIN을 입력하세요:");
+    const entered = window.prompt("CANA 사용자 본인 인증 PIN을 입력하세요:");
     if (!entered || !entered.trim()) return false;
     state.bossPin = entered.trim();
     return true;
   }
 
   /* 사용자 읽음 API 호출 */
+  function chatVisible() {
+    return !els.messengerBody.classList.contains("chat-closed") &&
+      Boolean(els.messengerBody.querySelector(".chat-panel")?.getClientRects().length);
+  }
+
   async function syncBossReadForActiveRoom() {
+    if (!chatVisible()) return;
     const rid = state.activeRoom;
     if (!rid || (!rid.startsWith("room:") && !rid.startsWith("boss-"))) return;
     const meta = state.roomsMeta[rid];
@@ -1328,6 +1466,7 @@
 
   /* 방 전환 */
   function selectRoom(roomId, openMobileChat = true) {
+    els.messengerBody.classList.remove("chat-closed");
     state.activeRoom = roomId;
     if (BASE_ROOMS[roomId]) {
       safeSetStorage(ROOM_STORAGE_KEY, roomId);
@@ -1348,12 +1487,15 @@
   /* 기기 모드 전환 */
   function setDeviceMode(mode) {
     const valid = ["desktop", "tablet", "phone"].includes(mode) ? mode : "desktop";
+    const vp = els.messageViewport;
+    const atEnd = vp && vp.scrollHeight - vp.scrollTop - vp.clientHeight < 90;
     state.device = valid;
     safeSetStorage(DEVICE_STORAGE_KEY, valid);
 
     els.app.classList.remove("mode-desktop", "mode-tablet", "mode-phone");
     els.app.classList.add(`mode-${valid}`);
 
+    if (atEnd) requestAnimationFrame(() => { vp.scrollTop = vp.scrollHeight; });
     els.deviceBtns.forEach((btn) => {
       const active = btn.dataset.device === valid;
       btn.classList.toggle("is-active", active);
@@ -1492,7 +1634,7 @@
     const q = (els.iconSearchInput ? els.iconSearchInput.value : "").trim().toLowerCase();
     const tab = state.iconPickerTab || "brands";
     const aiId = state.iconPickerAiId;
-    const curVal = (aiId && state.avatars && state.avatars[aiId]) || "badge";
+    const curVal = (aiId && state.avatars && state.avatars[aiId]) || (defaultBrandForAgent(aiId) ? "brand:" + defaultBrandForAgent(aiId) : "badge");
 
     const addCard = (label, imgSrc, val, isMono) => {
       const btn = document.createElement("button");
@@ -1563,7 +1705,9 @@
     state.iconPickerAiId = null;
   }
 
+  let lastRoomTrigger;
   function openRoomModal(editRid) {
+    lastRoomTrigger = document.activeElement;
     if (!els.roomModalBackdrop) return;
     const agentList = Object.values(state.agents || {});
     state.roomModalEditRid = editRid || null;
@@ -1575,6 +1719,8 @@
       els.roomNeedTwoBox.hidden = false;
       els.roomModalForm.hidden = true;
       els.roomModalBackdrop.hidden = false;
+      if (!els.app.contains(els.roomModalBackdrop)) els.app.inert = true;
+      els.closeRoomModalBtn.focus();
       return;
     }
 
@@ -1608,12 +1754,16 @@
     });
 
     els.roomModalBackdrop.hidden = false;
+    if (!els.app.contains(els.roomModalBackdrop)) els.app.inert = true;
     els.roomNameInput.focus();
   }
 
   function closeRoomModal() {
     if (!els.roomModalBackdrop) return;
     els.roomModalBackdrop.hidden = true;
+    els.app.inert = false;
+    const trigger = lastRoomTrigger?.isConnected ? lastRoomTrigger : els.newGroupRoomBtn;
+    trigger?.focus();
     state.roomModalEditRid = null;
   }
 
@@ -1718,7 +1868,7 @@
 
       if (n.browser_notify && document.hidden && "Notification" in window && Notification.permission === "granted") {
         try {
-          const sender = (state.agents[msg.from_code] && state.agents[msg.from_code].name) || msg.from || "2G톡";
+          const sender = (state.agents[msg.from_code] && state.agents[msg.from_code].name) || msg.from || "CANA";
           new Notification(urgent ? `[긴급] ${sender}` : sender, {
             body: String(msg.msg || "").slice(0, 120),
           });
@@ -1798,7 +1948,7 @@
       } else if (hasNew) {
         notifyNewMessages(state.messages);
       }
-      markRoomSeenLocally(state.activeRoom);
+      if (chatVisible()) markRoomSeenLocally(state.activeRoom);
 
       renderRoomList();
       renderChatHeaderAndComposer();
@@ -2126,6 +2276,12 @@
     });
 
     // 핸드폰 뒤로가기 버튼 (대화창 -> 방 목록)
+    document.getElementById("closeChat").addEventListener("click", () => {
+      els.messengerBody.classList.add("chat-closed");
+      els.mobileBackBtn.click();
+      renderRoomList();
+      els.roomList.focus();
+    });
     els.mobileBackBtn.addEventListener("click", () => {
       state.mobilePane = "list";
       els.messengerBody.classList.remove("mobile-view-chat");
@@ -2277,6 +2433,18 @@
     }
     if (els.closeRoomModalBtn) {
       els.closeRoomModalBtn.addEventListener("click", closeRoomModal);
+      document.getElementById("cancelRoom").addEventListener("click", closeRoomModal);
+      els.roomModalBackdrop.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Tab") return;
+        const controls = Array.from(els.roomModalBackdrop.querySelectorAll("input, button"))
+          .filter((item) => item.offsetWidth && !item.disabled);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (document.activeElement === (ev.shiftKey ? first : last)) {
+          ev.preventDefault();
+          (ev.shiftKey ? last : first)?.focus();
+        }
+      });
     }
     if (els.roomModalBackdrop) {
       els.roomModalBackdrop.addEventListener("click", (ev) => {
@@ -2582,7 +2750,7 @@
   }
 
   async function bootGasApp() {
-    applyGasTheme(safeGetStorage("2gtalk_theme", BOOT.theme || "system"));
+    applyGasTheme(safeGetStorage("2gtalk_theme", BOOT.theme || "light"));
     state.userName = BOOT.user_name || "사용자";
     state.notifications = Object.assign({}, BOOT.notifications || {});
     state.avatars = Object.assign(Object.create(null), BOOT.avatars || {});

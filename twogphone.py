@@ -1918,12 +1918,25 @@ def _cfg_agents_list(cfg: dict) -> list[dict]:
 
 def _default_brand_id(ag: dict) -> str:
     key = f"{ag.get('engine', '')} {ag.get('id', '')}".lower()
-    if "claude" in key or "claudecode" in key:
+    compact = re.sub(r"[\s._-]+", "", key)
+    if "claude" in compact:
         return "claudecode"
-    if "codex" in key:
+    if "codex" in compact:
         return "codex"
-    for bid in ("gemini", "deepseek", "nvidia", "grok", "qwen", "mistral", "llama", "copilot", "perplexity", "kimi", "glm"):
-        if bid in key:
+    if "hermes" in compact:
+        return "hermesagent"
+    if "microsoftcopilot" in compact or "mscopilot" in compact:
+        return "mscopilot"
+    if "zai" in compact:
+        return "zai"
+    for bid in (
+        "antigravity", "openclaw", "hermesagent", "cursor", "opencode", "ollama",
+        "windsurf", "kiro", "cline", "roocode", "lmstudio", "openrouter",
+        "minimax", "manus", "devin", "groq", "trae", "huggingface",
+        "gemini", "deepseek", "nvidia", "grok", "qwen", "mistral",
+        "llama", "copilot", "perplexity", "kimi", "glm",
+    ):
+        if bid in compact:
             return bid
     if "nemotron" in key:
         return "nvidia"
@@ -2029,7 +2042,7 @@ def build_mobile_bundle(cfg: dict) -> dict:
         "gas_mode": True,
         "agents": agents,
         "user_name": str(prefs.get("user_name") or "사용자"),
-        "theme": str(prefs.get("theme") or "system"),
+        "theme": str(prefs.get("theme") or "light"),
         "font_size": str(prefs.get("font_size") or "medium"),
         "avatars": pref_avatars,
         "avatars_data": avatars_data,
@@ -2040,6 +2053,9 @@ def build_mobile_bundle(cfg: dict) -> dict:
 
     tokens_css = _minify_css_safe((static_dir / "tokens.css").read_text(encoding="utf-8"))
     style_raw = (static_dir / "style.css").read_text(encoding="utf-8")
+
+    # The setup wizard and full avatar catalog are desktop-only. Strip before URL inlining.
+    style_raw = re.sub(r"/\* GAS_PC_ONLY_BEGIN \*/.*?/\* GAS_PC_ONLY_END \*/", "", style_raw, flags=re.DOTALL)
 
     def _replace_ui_url(match: re.Match) -> str:
         rel = match.group(1)
